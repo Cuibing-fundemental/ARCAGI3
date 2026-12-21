@@ -1,6 +1,6 @@
 # 4B 模型训练与评测
 
-主流程使用 Qwen3.5-4B 文本解码器和 PEFT LoRA。Agent 将已观察的游戏帧和动作转为文本特征，先选择规则，再选择合法动作。权重只放在 AutoDL。本机可以在 CPU 上生成样本、重放和运行基线。
+主流程使用 Qwen3.5-4B 文本解码器和 PEFT LoRA。Agent 将已观察的游戏帧和动作转为文本特征，先选择规则，再选择合法动作。公开适配器及下载命令见[项目首页](../README.md)。本机可以在 CPU 上生成样本、重放和运行基线。
 
 ## 入口与依赖
 
@@ -19,7 +19,7 @@
 
 数据准备使用[首页](../README.md)的 Python 环境。GPU 实验原环境为 Python 3.12、PyTorch 2.11.0+cu130、Transformers 5.9.0、PEFT 0.19.1、Accelerate 1.16.0 和 NumPy，使用单张 RTX 5090、BF16。下面的 GPU 命令假定已在 AutoDL 将本版源码和数据放在一个独立的项目目录中。旧版实验目录保持原样。
 
-## AutoDL 上已整理的权重
+## 原始实验的权重与校验记录
 
 两个目录可分别上传。每份均包含 `adapter_config.json`、`adapter_model.safetensors`、中文说明与 `SHA256SUMS`。配置中的基座标识为 `Qwen/Qwen3.5-4B`，运行时通过本地基座目录加载。每次仅加载一个适配器。
 
