@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARC-AGI-3｜177 关策略对照</title>
+<style>
+:root{color-scheme:light;--ink:#172935;--green:#046454;--paper:#f5f6f1;--line:#d8dfd9;--mute:#576c74;--red:#a44531}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1250px,94%);margin:auto;padding:34px 0}header{color:#ebfff7;background:#113037;border-bottom:4px solid #76d0ac}
+header div{width:min(1250px,94%);padding:36px 0;margin:auto}
+h1{font-size:clamp(26px,4vw,43px);margin:4px 0;letter-spacing:-1px}h2{font-size:23px;margin:24px 0 4px}
+p{margin:4px 0 14px;color:var(--mute)}header p{color:#d1e0df;margin:0}small{font-size:13px;letter-spacing:.6px;color:#86dbc4}
+section{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+section h2{margin-top:0}.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap;text-align:right}
+th,td{padding:10px 12px;border-bottom:1px solid #ebeeed}th{color:var(--mute);font-weight:500;background:#f5f8f7}td:first-child,th:first-child{text-align:left;font-weight:650}
+td b{color:var(--green);font-size:16px}tr:last-child td{border:0}tr:hover td{background:#f2f7f6}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}
+select,button,input{font:inherit;accent-color:var(--green)}
+select,button{color:var(--ink);background:white;border:1px solid #bbccc7;border-radius:7px;padding:6px 11px;max-width:100%}
+button{cursor:pointer}button:disabled{opacity:.35;cursor:default}button:not(:disabled):hover,button.active{background:var(--green);border-color:var(--green);color:white}
+input[type=range]{min-width:100px;flex:1}#slider{margin-top:4px}
+#panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{padding:13px;background:#f1f4f3;border-radius:10px;border:1px solid #e2e7e6}
+.label{font-weight:650;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.label select{max-width:71%;font-size:14px}.yes{color:var(--green)}.no{color:var(--red)}
+canvas{display:block;width:100%;aspect-ratio:1;background:#15222c;border-radius:4px;image-rendering:pixelated;margin:12px 0}
+.path{word-break:break-word;max-height:114px;overflow:auto}
+.item{font-size:13px;padding:3px 7px;border:0;margin:2px;color:#2e4650}
+.log{color:var(--mute);font-size:13px;min-height:24px}
+summary{cursor:pointer;font-size:14px;color:var(--green);margin:6px 0}
+details{font-size:13px;overflow-wrap:anywhere}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(113px,1fr));gap:5px;max-height:290px;overflow:auto;padding:3px}
+#grid button{padding:5px 7px;font-size:12px;text-align:left}
+.dot{display:inline-block;width:8px;height:8px;border:1px solid #8b9a9c;border-radius:9px;margin-right:3px}
+.dot.win{background:#21a376;border-color:#167d61}button.active .dot{border-color:white}button.active .win{background:white}
+#reference{font-size:13px;color:var(--mute);word-break:break-word}footer{font-size:13px;color:var(--mute)}
+#comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:12px;margin:12px 0}
+.effect{border:1px solid var(--line);border-radius:8px;padding:12px 15px}
+.effect p{margin:0 0 5px;font-size:14px}.effect strong{font-size:20px;margin-left:10px}
+.effect button{font-size:13px;padding:3px 9px;margin-right:6px}
+.effect span{font-size:13px}#restore{font-size:14px}
+@media(max-width:800px){#panels{grid-template-columns:1fr}.card{width:100%;max-width:460px;margin:auto}section{padding:14px}main{padding:14px 0}header div{padding:20px 0}h2{font-size:20px}}
+</style>
+<header><div><small>ARC-AGI-3　／　Qwen3.5　／　单关独立评测</small><h1>监督微调能多过几关？</h1><p>177 个留出关卡 · 官方 25 款游戏与 13 个自建家族 · 每关从初始画面独立尝试一次</p></div></header>
+<main>
+<section><h2>通关与子任务</h2>
+<p>两种规模在监督微调后都新增 3 关、丢失 2 关，净增 1 关。前三个数值列为从头过关数。规则与动作显示百分制得分，最后三列显示接手专家残局后的过关数。</p>
+<div class="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<details><summary>分母和统计口径</summary>规则归纳在 1,140 道新题上比较所选特征和方向。规则迁移在 1,224 道可执行的演示规则题上比较新关观测，平局计半。动作在 5,863 个专家状态逐步检验，换动作指与专家上一步完整动作不同，点击包括 1,883 个坐标动作。点击后得到相同画面与状态，或末步实际过关，均可记对。残局每列均有 177 关，给出专家前缀，最多再用表中标明的步数。检索和随机策略没有独立回答子任务。</details></section>
+<section><h2>同一关，哪些模型能过</h2><p>更换实验组和来源可查看配对变化。选择新增或丢失只显示发生相应变化的关卡。前两列是所选规模的基座与微调版，第三列默认展示另一个规模的微调版。</p>
+<div class="tools"><select id="source" aria-label="来源"><option value="all">全部来源</option><option value="official">官方</option><option value="custom">自建</option></select>
+<select id="scale" aria-label="选择实验组"></select><button id="restore" type="button">恢复本组对照</button></div>
+<div id="comparison"></div>
+<div class="tools"><select id="filter" aria-label="筛选方式"><option value="all">全部关卡</option><option value="sft">监督微调新增</option><option value="sftloss">监督微调丢失</option><option value="any">至少一列通关</option><option value="none">三列均未通过</option></select>
+
+<select id="level" aria-label="选择关卡"></select><span id="count"></span></div>
+<div id="viewer"><p>每列策略均可单独更换。滑块对齐已执行的动作数，圆环标出下一次点击。已结束的一列停留在最后一帧。</p><div class="tools" id="slider"><button id="prev">上一步</button><input aria-label="已执行动作数" id="range" type="range" min="0" value="0"><button id="next">下一步</button><span id="where"></span><button id="zero">回到开局</button></div>
+<div id="panels"></div>
+<details><summary>查看参考解与动作注释</summary><div id="reference"></div>参考解仅用于离线复核。模型看到的相似动作示例来自训练关。功能键和撤销键的真实作用可能因游戏而异。官方关卡有时在过关后显示下一关的画面。规则框保留模型所选通道和方向的英文序列，K 表示按键编号，c 表示颜色编号。</details></div></section>
+<section><h2>关卡索引</h2><p>每个按钮左侧的圆点按上方三列顺序排列，实心表示过关。点击即可跳转。</p><div id="grid"></div></section>
+<footer>所有画面通过本地原生引擎重新执行动作得到，逐帧核对 SHA-256。此页可在近期版本的 Chrome 或 Edge 中离线查看。</footer></main>
+<script type="application/json" id="payload"><!--PAYLOAD--></script>
+<script>
+"use strict";
+const {rows,levels,labels:L}=JSON.parse(document.getElementById("payload").textContent);
+const $=id=>document.getElementById(id),tags=Object.keys(rows);
+const palette=["#ffffff","#cccccc","#999999","#666666","#333333","#000000","#e53aa3","#ff7bcc","#f93c31","#1e93ff","#88d8f1","#ffdc00","#ff851b","#921231","#4fcc30","#a356d6"];
+const metrics=Object.keys(L.metrics);
+$("head").innerHTML="<tr><th>策略</th><th>总计 /177</th><th>官方 /87</th><th>自建 /90</th>"+metrics.map(k=>"<th>"+L.metrics[k]+"</th>").join("")+"</tr>";
+for(const tag of tags){
+ const r=rows[tag],f=r.full;
+ const cells=metrics.map(k=>r[k]==null?"—":k.startsWith("tail")?r[k].all:(r[k]*100).toFixed(2));
+ $("body").insertAdjacentHTML("beforeend","<tr><td>"+L.names[tag]+"</td><td><b>"+f.all+"</b> · "+(100*f.all/177).toFixed(2)+"%</td><td>"+f.official+"</td><td>"+f.custom+"</td>"+cells.map(x=>"<td>"+x+"</td>").join("")+"</tr>");
+}
+const act=a=>a>=4096?L.point+" ("+a%64+","+Math.floor(a/64)%64+")":L.actions[a];
+const chosen=groupTags("main4");
+const win=(key,tag)=>levels[key].path[tag]?.state==="advance";
+const short=k=>k.replace("-official-l"," · ").replace("-c-"," C").toUpperCase();
+let token=0,shown=[],records=[],current="",pictures=[];
+function options(select,values,fn){select.replaceChildren(...values.map(v=>new Option(fn(v),v)))}
+for(let j=0;j<chosen.length;j++){
+ const el=document.createElement("div");el.className="card";
+ el.innerHTML='<div class="label"><select aria-label="选择策略"></select><span></span></div><canvas width="512" height="512"></canvas><div class="move"></div><div class="log"></div><div class="path"></div><details><summary>'+L.examples+'</summary><div class="manual"></div></details>';
+ $("panels").append(el); const sel=el.querySelector("select");
+ options(sel,tags,t=>L.names[t]);sel.value=chosen[j];
+ sel.onchange=()=>{chosen[j]=sel.value;refresh(true)};
+}
+function groupTags(name){
+ return [name+"-base",name+"-sft",name==="main4"?"main9-sft":"main4-sft"]
+}
+function bySource(k){
+ return $("source").value==="all"||levels[k].src===$("source").value
+}
+function effectRows(){
+ const at=$("comparison");at.replaceChildren();
+ const ks=Object.keys(levels).filter(bySource);
+ for(const [i,group] of Object.keys(L.groups).entries()){
+  const ref=groupTags(group);
+  const a=ks.filter(k=>win(k,ref[0])),b=ks.filter(k=>win(k,ref[1]));
+  const shared=a.filter(k=>b.includes(k)).length,net=b.length-a.length;
+  const diff=(net>0?"+":"")+(100*net/ks.length).toFixed(2);
+  const div=document.createElement("div");div.className="effect";
+  div.innerHTML="<p>"+L.pair[i]+"<strong>"+a.length+" → "+b.length+"</strong> / "+ks.length+"</p>";
+  for(const [key,count,label] of [["sft",b.length-shared,L.newWins],["sftloss",a.length-shared,L.lostWins]]){
+   const btn=document.createElement("button");btn.textContent=label+" "+count;
+   btn.disabled=count===0;btn.className=$("scale").value===group&&$("filter").value===key?"active":"";
+   btn.onclick=()=>{$("scale").value=group;$("filter").value=key;changeGroup(true)};div.append(btn)
+  }
+  const note=document.createElement("span");note.textContent=L.sameWins+" "+shared+"　"+diff+" "+L.points;
+  div.append(note);at.append(div)
+ }
+}
+function changeGroup(keepFilter=false){
+ const next=groupTags($("scale").value);
+ for(let i=0;i<3;i++){
+  chosen[i]=next[i];$("panels").children[i].querySelector("select").value=chosen[i]
+ }
+ if(!keepFilter)$("filter").value="all";
+ refresh()
+}
+function match(k){
+ if(!bySource(k))return false;
+ const [a,b]=groupTags($("scale").value).map(tag=>win(k,tag));
+ const any=chosen.some(t=>win(k,t));
+ return {all:true,sft:b&&!a,sftloss:!b&&a,any,none:!any}[$("filter").value]
+}
+function refresh(keep=false){
+ effectRows();shown=Object.keys(levels).filter(match);
+ options($("level"),shown,k=>L[levels[k].src]+" "+short(k));
+ $("count").textContent=shown.length?shown.length+" "+L.n:L.empty;
+ $("grid").replaceChildren();
+ for(const key of shown){
+  const b=document.createElement("button");b.dataset.key=key;b.innerHTML=chosen.map(t=>'<i class="dot '+(win(key,t)?"win":"")+'"></i>').join("")+short(key);
+  b.onclick=()=>{selectLevel(key);$("viewer").scrollIntoView({block:"start"})};$("grid").appendChild(b)
+ }
+ $("viewer").hidden=!shown.length;
+ if(!shown.length){token++;return}
+ const next=shown.includes(current)?current:shown.find(k=>chosen.some(t=>win(k,t))&&!chosen.every(t=>win(k,t)))||shown[0];
+ selectLevel(next,keep&&next===current);
+}
+async function unpack(value){
+ const bytes=Uint8Array.from(atob(value),x=>x.charCodeAt(0));
+ const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"));
+ return new Uint8Array(await new Response(stream).arrayBuffer())
+}
+async function selectLevel(key,keep=false){
+ const my=++token;current=key;$("level").value=key;
+ const level=levels[key];records=chosen.map(t=>level.path[t]);pictures=[];
+ $("range").max=Math.max(...records.map(r=>r.actions.length));if(!keep)$("range").value=0;
+ $("reference").textContent=L.reference+" · "+level.ref.length+" "+L.step+"　"+level.ref.map(act).join(" → ");
+ for(const b of $("grid").children)b.classList.toggle("active",b.dataset.key===key);
+ $("where").textContent=L.loading;
+ for(let j=0;j<records.length;j++){
+  const r=records[j],el=$("panels").children[j],label=el.querySelector("span");
+  label.className=win(key,chosen[j])?"yes":"no"; label.textContent=L[r.state]+" · "+r.actions.length;
+  el.querySelector(".manual").textContent=rows[chosen[j]].manual?.[level.group]||L.none;
+  const path=el.querySelector(".path");path.replaceChildren();
+  r.actions.forEach((a,i)=>{const item=document.createElement("button");item.className="item";item.textContent=(i+1)+" "+act(a);item.onclick=()=>setStep(i);path.append(item)});
+ }
+ try{
+  const images=await Promise.all(records.map(r=>unpack(r.frames)));
+  if(my!==token)return;pictures=images;draw()
+ }catch(e){if(my===token)$("where").textContent=L.fail}
+}
+function setStep(v){$("range").value=v;draw()}
+function draw(){
+ if(!pictures.length)return;
+ const step=Number($("range").value);
+ $("where").textContent=step+" / "+$("range").max+" "+L.step;
+ $("prev").disabled=step===0;$("next").disabled=step===Number($("range").max);
+ for(let j=0;j<records.length;j++){
+  const el=$("panels").children[j],r=records[j],i=Math.min(step,r.actions.length),a=r.actions[i];
+  const ctx=el.querySelector("canvas").getContext("2d",{alpha:false});
+  const bytes=pictures[j];
+  for(let n=0;n<4096;n++){ctx.fillStyle=palette[bytes[i*4096+n]];ctx.fillRect((n%64)*8,Math.floor(n/64)*8,8,8)}
+  if(a>=4096){
+   ctx.beginPath();ctx.arc(a%64*8+4,(Math.floor(a/64)%64)*8+4,13,0,Math.PI*2);
+   ctx.lineWidth=6;ctx.strokeStyle="black";ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle="white";ctx.stroke()
+  }
+  el.querySelector(".move").textContent=a?L.next+" · "+act(a):L.last+" · "+L[r.state];
+  el.querySelector(".log").textContent=a&&a!==r.top[i]?L.changed+" · "+act(r.top[i])+" → "+act(a):!a&&r.state==="advance"?L.out:"";
+  const path=el.querySelector(".path");path.querySelector(".active")?.classList.remove("active");
+  const cur=path.children[i];if(cur){cur.classList.add("active");path.scrollTop=cur.getBoundingClientRect().top-path.getBoundingClientRect().top+path.scrollTop-34}else path.scrollTop=path.scrollHeight
+ }
+}
+options($("scale"),Object.keys(L.groups).filter(g=>groupTags(g).every(t=>tags.includes(t))),g=>L.groups[g]);
+$("scale").onchange=()=>changeGroup();
+$("restore").onclick=()=>changeGroup();
+for(const id of ["filter","source"])$(id).onchange=()=>refresh();
+$("level").onchange=()=>selectLevel($("level").value);$("range").oninput=draw;
+$("prev").onclick=()=>setStep(+$("range").value-1);$("next").onclick=()=>setStep(+$("range").value+1);
+$("zero").onclick=()=>setStep(0);changeGroup();
+</script></html>

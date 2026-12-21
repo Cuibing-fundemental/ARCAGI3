@@ -1,0 +1,53 @@
+Generate campaigns.json: exactly one A, one B, and one C variant for each teaching stage.
+Only scope=logic rules participate in exposure, required_rules and teaching objectives.
+Presentation rules belong to stage 3 and must not be required as Domain trigger events.
+Read the curriculum and stage1 rules, then stage2/map_protocol.json, example_maps.json,
+and game.py. Generate maps exclusively in the stage2 logical format. Original maps are
+not inputs and no compatibility with original sprite names, coordinates or encodings
+is required. The envelope is campaigns.json; each entry.map is your logical map object
+with a nonempty id. Match the protocol JSON Schema, physical rule exposure predicates,
+and GameBase.validate_level. Use the declared variant_fields for substantive differences;
+reordering unordered_fields, changing IDs/annotations or decorating maps does not count.
+Compose three courses A/B/C, with each course containing one level per teaching stage.
+Each level's required_rules must equal the union of its stage's new_rules and review_rules.
+All required mechanisms must be reachable and unavoidable on a successful solution path.
+Do not expose future rules through hidden objects or conditions. All game rules remain active.
+Use genuine differences in nondecorative layout, object placement, or task structure.
+Renaming IDs, changing seeds, changing metadata, or adding decoration does not make a variant.
+Do not copy old solution packages or invent validation results. BFS and engine replay occur
+in later deterministic stages and are not evidence until those stages have actually run.
+If a previous search failed, read its supplied feedback and repair the relevant maps.
+Read feedback/search_results.json and use read_actions on its actions_file references
+to inspect bypass counterexamples. Distinguish exhausted modeled search, resource limits,
+and a winning path missing required mechanisms. Never reduce required_rules to hide a failure.
+Before finishing, author and execute a probe that replays a concrete witness for each map
+against stage2/game.py: check victory and mode-aware rule coverage, including resources at
+every move. Account for max_steps / step_decrement, reset behavior, conveyor landing cells
+(intermediate cells need not be collected), gate prerequisites, and fully blocking walls.
+For small click-enabled teaching maps, exhaustively compare all 4096 screen pixels
+against search_actions representatives on sampled initial and intermediate states.
+Compare actual successor states and rule events. Save the probe and concise evidence.
+If a lesson teaches clicking or undo, a winning path must perform the actual transition
+with a coordinate-bearing click or key 7. Invariant affordance alone cannot demonstrate
+that a state-changing rule was exercised.
+These local witness probes do not replace stage 6 BFS or stage 7 actual engine validation.
+Run the provided static/Domain checks, repair rejected maps, then finish.
+Use the provided probe_search tool with {"scope":"current_stage"} for bounded BFS and
+teaching-rule coverage. It uses the actual pipeline implementation and stores binary paths.
+Do not guess the search API: a found model path has status="candidate", not "solved";
+prefix_bfs alone does not return triggered_rules. Prefer probe_search to custom wrappers.
+Probe results are diagnostic. Formal stage 6 and stage 7 must still run separately.
+
+Publication now REQUIRES a hash-bound solution_certificate.json produced by probe_search.
+Run probe_search after final map edits, then check. Every map must win and cover its
+required rules. Static checks alone cannot publish. Preserve maps already accepted in
+automatic repair feedback. A timeout is pending; repeat probe_search to automatically increase the search budget,
+never label it unsolvable or weaken required_rules.
+
+Read stage2/rule_cases.json verification modes when interpreting teaching coverage.
+Transition objectives require actual events. Invariant objectives are exercised by
+physical exposure and valid runtime structure/actions. Observation objectives require
+contrasting values at their declared state_paths during the winning replay. Inspect
+covered_rules and coverage_modes, not triggered_rules alone. Never require synthetic
+action-vocabulary or fog events. Do not modify the stage2 verification plan to make
+an unsuitable map pass. Solution certificates bind that plan as well as game code.

@@ -1,0 +1,224 @@
+{
+  "$defs": {
+    "RuleCase": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "map_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Map Id"
+        },
+        "level": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Level"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "trigger",
+            "non_trigger",
+            "boundary",
+            "interaction",
+            "invariant",
+            "observation"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "rule_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Rule Ids",
+          "type": "array"
+        },
+        "actions_file": {
+          "title": "Actions File",
+          "type": "string"
+        },
+        "action_count": {
+          "minimum": 0,
+          "title": "Action Count",
+          "type": "integer"
+        },
+        "expectations": {
+          "items": {
+            "$ref": "#/$defs/RuleExpectation"
+          },
+          "minItems": 1,
+          "title": "Expectations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "description",
+        "kind",
+        "rule_ids",
+        "actions_file",
+        "action_count",
+        "expectations"
+      ],
+      "title": "RuleCase",
+      "type": "object"
+    },
+    "RuleExpectation": {
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "title": "State"
+        },
+        "status": {
+          "enum": [
+            "running",
+            "won",
+            "lost"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "triggered_rules": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Triggered Rules",
+          "type": "array"
+        },
+        "available_actions": {
+          "anyOf": [
+            {
+              "items": {
+                "maximum": 7,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Available Actions"
+        }
+      },
+      "required": [
+        "state",
+        "status"
+      ],
+      "title": "RuleExpectation",
+      "type": "object"
+    },
+    "RuleVerification": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "transition",
+            "invariant",
+            "observation"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "rationale": {
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        },
+        "state_paths": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "State Paths",
+          "type": "array"
+        },
+        "check_actions": {
+          "default": false,
+          "title": "Check Actions",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "mode",
+        "rationale"
+      ],
+      "title": "RuleVerification",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "pipeline-new/rule-cases/v1",
+        "pipeline-new/rule-cases/v2"
+      ],
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "assumptions": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "verification": {
+      "additionalProperties": {
+        "$ref": "#/$defs/RuleVerification"
+      },
+      "default": {},
+      "title": "Verification",
+      "type": "object"
+    },
+    "cases": {
+      "items": {
+        "$ref": "#/$defs/RuleCase"
+      },
+      "maxItems": 1000,
+      "minItems": 1,
+      "title": "Cases",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "cases"
+  ],
+  "title": "RuleCases",
+  "type": "object"
+}

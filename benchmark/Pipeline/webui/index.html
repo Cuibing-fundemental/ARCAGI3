@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARCAGI Play Lab</title><link rel="stylesheet" href="style.css"></head>
+<body><main><header><p class="eyebrow">LOCAL PLAYGROUND</p><h1>ARCAGI Play Lab</h1><p>Play locally generated campaigns.</p></header>
+<section class="toolbar"><label for="game">Campaign</label><select id="game" disabled></select><label for="level">Level</label><select id="level" disabled></select><button id="reset" disabled>Start / Reset</button></section>
+<p id="notice" role="status">Looking for local campaigns...</p>
+<div class="layout"><section class="panel"><div class="heading"><div><p class="eyebrow">GAME BOARD</p><h2 id="title">No level loaded</h2></div><span id="status">Ready</span></div><div id="board" class="board">Start a level to play.</div><div id="actions" class="actions"></div><p id="feedback" aria-live="polite"></p></section>
+<aside><section class="panel"><p class="eyebrow">HOW TO PLAY</p><h2>Build the sequence</h2><p>Choose symbols in order, then submit. Reset to try again.</p><label><input type="checkbox" id="show-target" checked> Show target</label><p id="target"></p></section><section class="panel"><p class="eyebrow">SESSION</p><h2>Action history</h2><ol id="history"></ol></section></aside></div><footer>Local campaigns are checked every three seconds.</footer></main><script src="app.js"></script></body></html>

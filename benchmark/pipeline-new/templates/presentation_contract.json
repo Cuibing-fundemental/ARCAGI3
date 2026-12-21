@@ -1,0 +1,19 @@
+{
+  "schema_version": "pipeline-new/reference-contract/v1",
+  "parameters": {
+    "replace-with-source-parameter": {
+      "description": "Explain the parameter's actual meaning from source initialization and updates.",
+      "initial": true,
+      "visual": true
+    }
+  },
+  "probes": [
+    {
+      "id": "replace-with-semantic-probe-id",
+      "map_id": "level_1",
+      "description": "Change one decision-relevant property and inspect its native display region.",
+      "region": [0, 0, 8, 8],
+      "source_data": {"replace-with-source-parameter": 1}
+    }
+  ]
+}

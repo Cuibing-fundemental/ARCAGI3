@@ -1,0 +1,101 @@
+{
+  "$defs": {
+    "LearningStage": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "objectives": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Objectives",
+          "type": "array"
+        },
+        "prerequisites": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Prerequisites",
+          "type": "array"
+        },
+        "new_rules": {
+          "items": {
+            "type": "string"
+          },
+          "title": "New Rules",
+          "type": "array"
+        },
+        "review_rules": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Review Rules",
+          "type": "array"
+        },
+        "available_rules": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Available Rules",
+          "type": "array"
+        },
+        "map_constraints": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Map Constraints",
+          "type": "array"
+        },
+        "rationale": {
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "objectives",
+        "prerequisites",
+        "new_rules",
+        "review_rules",
+        "available_rules",
+        "map_constraints",
+        "rationale"
+      ],
+      "title": "LearningStage",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "pipeline-new/curriculum/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "game_id": {
+      "title": "Game Id",
+      "type": "string"
+    },
+    "stages": {
+      "items": {
+        "$ref": "#/$defs/LearningStage"
+      },
+      "minItems": 1,
+      "title": "Stages",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "game_id",
+    "stages"
+  ],
+  "title": "Curriculum",
+  "type": "object"
+}

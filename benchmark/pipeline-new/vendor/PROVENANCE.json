@@ -1,0 +1,17 @@
+{
+  "component": "ARCEngine source snapshot",
+  "license": "MIT",
+  "origin": "Local licensed LS20 player engine snapshot; preserved without gameplay changes",
+  "tree_sha256": "347b009e7821d0d51708a2c779eff44f12287d50ac23dd564251c45f6868f9dd",
+  "files": {
+    "LICENSE-MIT.txt": "dc408b7287c1c9cf8034bca32b8ca9ac157651998a08a28e21a06af6fe02ace0",
+    "arcengine/interfaces.py": "0cfc24178e9f1102fb4ccb5892141d91c3a9eec88eccab3402b9777a76532cd8",
+    "arcengine/sprites.py": "ea9d3d02c7db0814954134a0e0ea6a3cb9b80066930dbdbfc5865befb54c493f",
+    "arcengine/enums.py": "94ebef48f6fe950a18679a1b991c366e8e28c32ab58c9335f385e19bea21950e",
+    "arcengine/__init__.py": "538961ed7fcd09401dc7157c5611ee9f1fdaa177eae751a4b61b16844ab4304b",
+    "arcengine/level.py": "f74db969772b251018b2fcce6ec42f3522adeef4e9c03c036e455d2a35e3215a",
+    "arcengine/camera.py": "f06e16807b0f97d86cafb5481bb3969213f27768f789d898c6b8b07e957de397",
+    "arcengine/base_game.py": "5b5f41f3bec4c0c97a727fda7326114991dc0d4a5642d489b40ee4aa87e6b15f"
+  },
+  "note": "Content hashes identify this snapshot; no upstream release version is inferred."
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": "pipeline-new/reference-contract/v1",
+  "maps": {
+    "level_1": {
+      "replace-with-source-parameter": {"map_path": "/parameters/value", "state_path": "/value"}
+    }
+  },
+  "probes": {
+    "replace-with-semantic-probe-id": {
+      "map_updates": {"/parameters/value": 1},
+      "state_updates": {"value": 1}
+    }
+  }
+}

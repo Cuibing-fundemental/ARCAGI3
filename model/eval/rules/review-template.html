@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARC-AGI-3 轨迹归纳 · 逐题复核</title>
+<style>
+:root{color-scheme:light;--ink:#182f3d;--muted:#536574;--line:#d3dedf;--teal:#076056;--paper:#fafbf8;--red:#a13620}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif;color:var(--ink)}
+main{max-width:1140px;padding:32px clamp(14px,4vw,56px) 80px;margin:auto}
+h1,h2,h3,p{margin:0 0 .7em}h1{font-size:clamp(1.7rem,4.5vw,3rem);letter-spacing:-.04em;line-height:1.3}
+h2{margin-top:2em;font-size:1.48rem}h3{font-size:1.08rem}p{max-width:56em;color:var(--muted)}
+a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:4px}
+nav{display:flex;flex-wrap:wrap;gap:20px;padding:16px 0;border-block:1px solid var(--line);margin:18px 0 32px}
+.tag{font-size:.84rem;font-weight:bold;letter-spacing:.08em;color:var(--teal)}
+.scroll{overflow:auto}
+table{font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse;white-space:nowrap;text-align:right}
+td,th{padding:9px 14px;border-bottom:1px solid var(--line)}
+th{font-size:.85rem;background:#e7efee}
+td:first-child,th:first-child{text-align:left}
+strong,.good{color:var(--teal)}.bad{color:var(--red)}
+section{padding-top:12px}section>h3{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-bottom:2px solid #37626b;padding-bottom:6px;margin-top:1.4em}
+details{border-bottom:1px solid var(--line);background:white}
+summary{cursor:pointer;padding:12px 16px;font-size:.96rem}
+summary:hover,details[open]>summary{background:#eaf3f0}
+details[open]{margin-bottom:9px}
+.body{padding:16px}.pair{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+pre{font:14px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 14px;background:#f3f5f4;border-left:3px solid var(--line);margin:7px 0 13px}
+.model{border-color:var(--teal)}
+small{color:var(--muted);font-size:.84rem}footer{border-top:1px solid var(--line);padding-top:20px;margin-top:3em}
+@media(max-width:740px){.pair{grid-template-columns:1fr}td,th{padding:8px}main{padding-top:22px}.body{padding:10px}pre{font-size:12px}}
+</style>
+<main id="top">
+<div class="tag">ARC-AGI-3　/　QWEN3.5-4B　/　2026-12-14</div>
+<h1>从游戏轨迹中归纳规则</h1>
+<p>通用版在 12 款未参加微调的官方游戏上测试。已知游戏版用人工整理的说明单独训练。两组实验的成绩分开看。展开任意条目即可查看模型原文和观测证据。</p>
+<nav><a href="#summary">总体结果</a><a href="#games">分游戏得分</a><a href="#books">72 份操作手册</a><a href="#catalog">25 款游戏的使用示例</a><a href="#known">25 款已知游戏</a></nav>
+<h2 id="summary">规则在新关卡还成立吗？</h2>
+<p>模型只看早期演示，选出一个特征和比较方向。对后半关中的每对观测，方向正确记 100 分，相同记 50 分，错误记 0 分。先平均每题，再平均每类和每款游戏。随机方向期望为 50 分。没有演示时只有任务说明和可选特征。</p>
+<div class="scroll"><table>
+<thead><tr><th>方法</th><th>跨关得分</th><th>动作效果</th><th>操作对象</th><th>目标线索</th><th>同局面对照</th><th>手册 F1</th></tr></thead>
+<tbody>[[summary_rows]]</tbody></table></div>
+<p><small>目标线索只比较过关动作前与普通动作前的画面，可能反映进度。引擎同局面对照只涵盖动作与对象。统计程序直接执行演示筛选算法，手册 F1 为构造所得，供参照。</small></p>
+<h2 id="games">同一游戏上的配对比较</h2>
+<div class="scroll"><table><thead><tr><th>游戏</th><th>基座</th><th>微调</th><th>变化</th><th>基座手册 F1</th><th>微调手册 F1</th></tr></thead><tbody>[[game_rows]]</tbody></table></div>
+<h2 id="books">逐条核查开放式操作手册</h2>
+<p>本组没有三个候选特征。输入是按时间排序的动作及画面变化。每行规则对应一种操作、一个颜色和一种效果。每种操作只接受一条规则，至少三分之二的该操作示例出现该效果，且比例高于其他操作。明确表示不确定不计作提出规则。展开后可查看证据次数和后半关再现率。</p>
+<p><small>c 后的数字表示颜色编号。shift 是整组平移，area 是像素面积的变化，rearranged 是等面积重排。按键名称只在当前摘录内有效。下方原文为英文。</small></p>
+[[books]]
+<h2 id="catalog">实际使用时，区分观测和参考</h2>
+<p>下方是推荐的组合方式。通用版根据后半关的动作和画面变化写出局部规律，程序回查每条规律的次数并标出是否符合证据。相似轨迹检索另行提供人工参考，可能认错。两者均未用游戏名作输入。本组为使用示例，与上面的盲测分开统计。</p>
+<p><small>这里的 H、J、K、M 分别代表上、下、左、右，P 为交互。点击象限从左上、右上到左下、右下依次为 1 至 4。证据计数只针对当前摘录。前一节的测试按键为随机别名，不能套用这里的对应关系。</small></p>
+[[catalog]]
+<h2 id="known">已知游戏的目标、对象与玩法</h2>
+<p>这组模型学过 25 份英文游戏说明，每个游戏以两个后半关的轨迹摘录检验。文本匹配只反映识别和复述能力。相似度用英文单词的多重集 F1 计算，最高且唯一才算命中。人工参考来自用户提供的规则整理，尚未逐项用引擎验证。</p>
+<div class="scroll"><table><thead><tr><th>输入内容</th><th>基座最近参考命中</th><th>专用版最近参考命中</th><th>专用版逐字一致</th></tr></thead><tbody>[[ablations]]</tbody></table></div>
+<p>补充诊断中，程序从前半关检索相似轨迹，独立命中 24/25 款。只向专用版追加该轨迹的操作和画面变化，不给参考说明。最终生成的最近参考命中 [[assisted_count]]/25 款。此流程在观察原始结果后加入，单列为探索性结果。</p>
+[[known]]
+<footer><small>模型输出采用贪心解码。分数基于单次训练和固定轨迹。详见同目录下的实验协议、实验报告与复现说明。</small>　<a href="#top">回到顶部</a></footer>
+</main>
+</html>

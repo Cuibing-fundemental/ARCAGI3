@@ -1,0 +1,80 @@
+Extract the exact source game's core and additional rules and all original maps.
+For regular courses with require_course_visual, write visual_probe.json with keys
+module (a relative source file), factory (its zero-argument game class), action
+({"id": 1..7, "data": {} or native x/y}), purpose, and region [x0,y0,x1,y1)
+in 64x64 screen coordinates. Choose an in-level move on the first map that visibly
+changes a decision-relevant object, selection, or target in that region. The fixed
+checker captures RESET and the final action frame from the supplied source.
+Extract the corresponding native artwork, layers, camera and HUD rules for reuse.
+Write core_rules.json, additional_rules.json, and maps.json using the documented v1 formats.
+Read the source script, map definitions, and necessary supporting files.
+For map data, prefer an API-authored Python extractor executed via run_python. Load
+the pinned original source; inspect module.levels, each level's sprites and data, and
+sprite names/tags/x/y/pixels/rotation. Export all original placements mechanically,
+then assign rule/entity semantics from your source analysis. Do not manually retype
+hundreds of wall coordinates or print all extracted pixels into model context.
+Core rules are the minimum playable foundation: actions, movement/collisions, terminal
+conditions, and indispensable resource accounting. Additional rules are map-exposable mechanics.
+Give every rule a scope: logic or presentation. Logic includes state transitions,
+matching, victory/loss and information/visibility constraints such as fog. Presentation
+contains only appearance mappings, cosmetic flashes and decorative hints with no
+gameplay effect. Mixed rules must keep their causal behavior in logic rules.
+Visibility restrictions are logic even when they never change collision, movement,
+or win/loss. For example, fog of war that hides distant objects MUST be scope=logic:
+its causal effect is the observation available for decisions. Only the cosmetic
+choice of fog color is presentation. Do not call information hiding purely visual.
+Logical shape/color/rotation identities and matching belong to logic; their pixel
+patterns belong to presentation. Preserve the original artwork and its visual meanings.
+Presentation descriptions must be self-contained rendering requirements for stage 3.
+Describe execution ordering, conditions, state updates, dependencies, boundaries, and reachability.
+Write self-contained rules and map data. Do not record source paths, line numbers,
+source_refs or source-location metadata in the extracted artifacts. Original source
+is available only in this stage; later stages cannot consult it.
+Do not silently omit mechanics that are hard to implement. Mark unresolved logic unknown
+or conflict with a precise description and resolve it before finish; stage 1 checks reject
+unresolved logic. Resolve decision-relevant artwork, especially player and target requirements, before claiming visual extraction complete.
+Map entity_types and assets may contain game-specific metadata or compact pixel patterns.
+Original maps are reference material only. Stage 2 defines its own logical map format
+and fresh examples from the rules; later stages do not need to load these extracted maps.
+Record useful layout observations and parameters as provenance. For any native ACTION6,
+document screen-to-grid transforms, hit geometry, overlap priority, and the behavior
+of arbitrary empty or off-board clicks, including any time, counter, or event effects.
+Preserve actual ACTION7 behavior when defined. State action semantics,
+resolution ordering, numeric boundaries and victory/loss conditions precisely enough for
+a reasonable rule-consistent implementation; exact original-engine reproduction is not required.
+Keep machine-readable map structure explicit: entities, initial properties, and goals.
+Run check, repair format failures, then finish.
+
+When require_visual_assets is true, also produce visual_assets.json. Read
+contracts/ARTWORK.md and templates/visual_assets.json. The MODEL must identify,
+select and summarize each game's reusable artwork, per-level differences, roles,
+state-dependent transformations, and conditions. Do not just dump every sprite and
+leave the renderer to guess meanings. You may author an extractor to read exact
+pixels after understanding their use; do not invent replacement glyphs or colors.
+Preserve the fixed ARC palette indices. Zero is a visible color; negative sprite
+pixels are transparent. Explain dynamic shape/color/rotation mappings for players
+and targets, their relative positions, layers, and completion/matching feedback.
+Resolve actual source behavior, including initialization and visibility changes;
+do not infer meaning from opaque sprite names. Include useful source sprite names
+as metadata for mapping, not paths to the source script. Select reusable motifs,
+not one flattened screenshot for each level. Do not bake dynamic entities into a
+background. Different maps may use different assets; document applicable_maps.
+
+When reference_preview is true, maps.json must retain ALL original layouts and
+per-instance visual placement/transform information needed to reconstruct them.
+Use asset references in entity properties or data.visual_instances. Preserve level
+data, dimensions, grid spacing, initial conditions and original positions. Do not
+simplify away walls, decorations, target indicators, or hidden conditional objects.
+Keep raw layout records separate from your model-authored semantic summaries.
+Do not manually transcribe long pixel arrays or layouts: use your extraction script
+and inspect concise inventories. Stage 2 will convert these maps without changing
+layouts, and stage 3 will preview them using your artwork package.
+Before finishing artwork extraction, execute a fidelity audit for every selected
+source-backed asset: compare its dimensions and every signed palette index against
+the source object's raw pixels. Keep the audit script and concise result in work.
+Build matrices from source objects, never by manually copying long arrays. Selection
+and semantic summaries remain your responsibility. Check descriptive color names
+against the fixed palette, and distinguish moving tokens, HUD glyphs, target glyphs,
+and screen overlays by reading their initialization and update call paths.
+
+When require_reference_contract and reference_preview are true, read contracts/REFERENCE_CONTRACT.md and templates/presentation_contract.json BEFORE extraction. Call capture_source with the actual source module and zero-argument ARC game factory. Use source_snapshot.json to retain every original parameter and every initialized visual instance mechanically; maps.json data.reference must contain each unchanged captured map object. Do not retype layouts or omit instance transforms. Write presentation_contract.json classifying EVERY raw parameter and author actual source-backed counterfactual probes for decision-relevant identities, goal requirements, resources at intermediate values, consumption/completion and visibility when present. Understand the source camera interfaces and extract their exact rendering formulas and state meanings into the presentation rules/asset usage. A sprite-only dump omits interface-rendered HUDs and observation masks. Probes are evaluated by a fixed source loader; do not write expected screenshots. Parameter names, meanings, probes, regions and reusable artwork must come from this game's source, never from another game's assumptions. Check will independently re-capture all original data and probe frames.

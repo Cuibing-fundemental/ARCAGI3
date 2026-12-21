@@ -1,0 +1,74 @@
+{
+  "$defs": {
+    "GeneratedLevel": {
+      "additionalProperties": false,
+      "properties": {
+        "stage_id": {
+          "title": "Stage Id",
+          "type": "string"
+        },
+        "variant": {
+          "enum": [
+            "A",
+            "B",
+            "C"
+          ],
+          "title": "Variant",
+          "type": "string"
+        },
+        "required_rules": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Required Rules",
+          "type": "array"
+        },
+        "map": {
+          "additionalProperties": true,
+          "title": "Map",
+          "type": "object"
+        }
+      },
+      "required": [
+        "stage_id",
+        "variant",
+        "required_rules",
+        "map"
+      ],
+      "title": "GeneratedLevel",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "pipeline-new/campaigns/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "game_id": {
+      "title": "Game Id",
+      "type": "string"
+    },
+    "seed": {
+      "title": "Seed",
+      "type": "integer"
+    },
+    "levels": {
+      "items": {
+        "$ref": "#/$defs/GeneratedLevel"
+      },
+      "minItems": 3,
+      "title": "Levels",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "game_id",
+    "seed",
+    "levels"
+  ],
+  "title": "Campaigns",
+  "type": "object"
+}

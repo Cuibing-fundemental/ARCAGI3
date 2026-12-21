@@ -1,0 +1,81 @@
+{
+  "$defs": {
+    "RuleBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "exposure_schema": {
+          "additionalProperties": true,
+          "title": "Exposure Schema",
+          "type": "object"
+        }
+      },
+      "required": [
+        "description",
+        "exposure_schema"
+      ],
+      "title": "RuleBinding",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "pipeline-new/map-protocol/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "game_id": {
+      "minLength": 1,
+      "title": "Game Id",
+      "type": "string"
+    },
+    "description": {
+      "minLength": 1,
+      "title": "Description",
+      "type": "string"
+    },
+    "map_schema": {
+      "additionalProperties": true,
+      "title": "Map Schema",
+      "type": "object"
+    },
+    "rule_bindings": {
+      "additionalProperties": {
+        "$ref": "#/$defs/RuleBinding"
+      },
+      "title": "Rule Bindings",
+      "type": "object"
+    },
+    "variant_fields": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Variant Fields",
+      "type": "array"
+    },
+    "unordered_fields": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Unordered Fields",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "game_id",
+    "description",
+    "map_schema",
+    "rule_bindings",
+    "variant_fields"
+  ],
+  "title": "MapProtocol",
+  "type": "object"
+}

@@ -1,0 +1,138 @@
+Implement a reasonable, coherent game from the stage1 rules. Original-source
+behavioral equivalence is NOT required. Original source is not a stage2 input: do not
+read source files, inspect ARC engine internals, or write source-reproduction probes.
+Implement only rules whose scope is logic (missing scope means logic). Preserve
+logical shape, color and rotation identities, matching and visibility constraints.
+Rules with scope presentation are implemented by stage 3; do not emit their IDs from
+exposed_rules/triggered_rules, write cases for them or add their rule_bindings.
+Do not edit upstream rules or temporary rule_inputs copies. Unknown presentation
+details do not block this stage, and original pixel patterns are never required.
+Required artifacts are game.py:create_game(), map_protocol.json, example_maps.json,
+and rule_cases.json. Do not create or
+repair reference.py or source_cases.json. Preserve useful existing game logic on resume.
+Read stage1/core_rules.json and additional_rules.json plus templates/game.py,
+templates/map_protocol.json, templates/example_maps.json, templates/rule_cases.json and
+contracts/INTERFACES.md. Curriculum maps use the stage 2 protocol. Convert original
+layout data only for the enabled visual checks described below.
+Define your own logical map format: map_protocol.json contains game_id, description, a
+Draft 2020-12 JSON Schema map_schema (type=object), rule_bindings for every logic rule,
+variant_fields (JSON Pointers for causal map fields), and optional unordered_fields.
+Each binding has description and exposure_schema, a JSON Schema predicate that detects
+physical presence of that rule independently of exposed_rules(). Do not use rule_ids
+annotations as evidence. Rules with global applicability may have an always-matching predicate.
+Use only local schema references. Only a nonempty string map id is universally required;
+choose your own grid, graph, spawn, target, entity and parameter fields. Resolve source
+names into readable logical semantics. Decode all paths/parameters into ordinary JSON;
+no original sprite objects, raw pixel encodings or source lookups may be required.
+Write example_maps.json (pipeline-new/example-maps/v1) with game_id and self-contained
+logical maps satisfying this protocol. Include at least one nonterminal playable example
+and a rule case demonstrating its winning path. You may design fresh layouts.
+Example map IDs and protocol fields are the contract for stages 3 through 7.
+Game must inherit TracedGameBase[State] from pipeline_new.game_base; State inherits StateBase
+and implements to_json(self). Keep the exact scaffold method names and parameters.
+Implement initial_game, get_actions, resolve_transition, get_status, validate_level, and exposed_rules.
+When require_search_actions is true, also explicitly implement search_actions(self, state).
+resolve_transition returns TransitionOutcome(next_state, tuple_of_unique_rule_ids).
+Emit events inside the actual executed mechanism branches, after prerequisites and blockers
+are evaluated. Do not reconstruct events from attempted cells or final endpoints.
+Inherit transition and triggered_rules unchanged; never implement separate event logic.
+get_status returns GameStatus.RUNNING, WON, or LOST. get_actions returns a stable tuple
+of available native action kinds 1..7, or () for terminal states. For a coordinate game,
+set coordinate_clicks=True and expose kind 6 whenever arbitrary screen input is legal.
+Use encode_click, action_kind and decode_click from pipeline_new.game_base. When kind 6
+is legal, resolve every encoded 64x64 coordinate, including misses. Keep native key 7
+when the source uses it. Legacy games may retain a discrete sixth key.
+search_actions returns a stable tuple of legal concrete actions, never bare kind 6 for
+a coordinate game. For keyboard games return the legal keys. For click games include
+all relevant keyboard kinds, one representative per materially distinct control hit or
+landing cell, and a representative for every distinct miss effect. Respect overlap,
+visibility, resource costs and state-dependent controls. Set search_actions_complete=True
+only when all concrete actions have an equivalent enumerated successor and rule event
+set. Exhaust all 4096 coordinates at sampled states of small generated boards and compare
+successor states and events; retain the probe and its result. A sampled original layout
+without a complete action representation cannot support a strict shortest-path or no-solution claim.
+Inherit __init__, reset, get_state, step, is_goal, is_terminal, serialize_state and
+fingerprint unchanged. Pure hooks must not mutate inputs, the current session, or use
+hidden causal state. Include all causal variables in State.to_json().
+Implement every supported logic rule without replacing the game by a toy subset. Where the
+specification leaves details open, choose sensible consistent behavior and document it
+in rule_cases.json assumptions. Do not require pixel-perfect or original-engine parity.
+Map checks and exposed_rules inspect physical data, not declarative rule_ids alone.
+Every triggered rule must be exposed by the physical map. A blocked move must report
+only the actual blocker involved; it must not report doors, holes, or platforms that
+are absent. Differentiate collision causes and resource resets from conveyor motion.
+Write rule_cases.json using pipeline-new/rule-cases/v2. Each case has id, description,
+kind (trigger/non_trigger/boundary/interaction/invariant/observation), rule_ids, seed, actions_file, action_count,
+and exactly one of map_id (from your example_maps.json) or an inline level in your logical map format. Minimal inline levels
+are encouraged for isolated mechanics. Write paths with write_actions. Supply native
+keys and encoded clicks as integers; JSON artifacts store the path and action count.
+Each case supplies expectations for the initial state and every action result. Each
+expectation specifies nonempty state assertions, status (running/won/lost), and
+triggered_rules (empty initially). It may also assert available_actions as the exact
+set of legal native action kinds, including [] for terminal states. State assertions may select relevant JSON object
+fields recursively; arrays and scalar values compare exactly. Do not repeat large static
+map data in every expectation. State.to_json itself must still serialize all causal data.
+Derive expected values from the rule interpretation;
+do not merely copy model output to hide mismatches. Do not add actions, change game
+semantics, or fabricate events to satisfy a test label. For a click mechanic, include
+cases for a real encoded hit, an empty location and any behaviorally distinct boundary,
+overlap or miss. Follow the game's action rules.
+
+Provide a verification object keyed by EVERY supported reachable logic rule ID.
+Each entry has mode, rationale, optional state_paths, and optional check_actions.
+Choose from the rule's meaning, not from whichever check is easiest to pass:
+- transition: a causal state-changing or conditional interaction rule. Supply at
+  least one trigger or interaction case that actually emits its event. Use non_trigger
+  and boundary cases where the specification has meaningful guards or limits; do not
+  invent them for unconditional rules. State/status/event assertions remain mandatory.
+- invariant: a structural constraint, such as the legal action vocabulary. Supply
+  invariant cases; set check_actions=true to require available_actions at every
+  observation, or state_paths to JSON Pointers of the state properties being asserted.
+  These tests do not require a corresponding transition event.
+- observation: an information/visibility constraint. Set state_paths to JSON Pointers
+  of serialized visible information, such as /visible_cells, NOT merely a fog-enabled
+  flag. Supply observation cases with explicit assertions at these paths. Across the
+  cases, each path must have at least two different checked values (different positions,
+  ranges, or enabled/disabled conditions). No synthetic fog event is required. If
+  visibility is derived, serialize the derived observation needed to test it.
+Document the rationale linking each test strategy to the upstream rule. Never relabel
+movement, resource consumption, or victory as invariants merely to avoid testing them.
+Invariant and observation cases may have action_count=0, an empty .bin, and one initial
+expectation. This allows initial-state and terminal-action checks without illegal moves.
+Interaction cases must exercise at least two declared rules; include them for meaningful
+causal combinations, not solely because several additional rules exist. The suite must
+still show an actual state change and a winning path on a published example map.
+The fixed checker verifies inheritance, the logical map schema and rule bindings,
+example maps, determinism, pure transitions, explicit
+expectations, valid actions and rule coverage. It does not run an original-source oracle
+or independently prove all natural-language semantics. Run check, repair failures, then
+finish. Use run_python only for game/rule tests, never original source or ARC inspection.
+Event instrumentation must describe both rejected and successful conditional interactions:
+passing a matching gate or a goal-opened obstacle exercises that mechanism. Do not count
+unrelated objects, endpoint jumps from life resets, or passive presence as interactions.
+Use actual movement evaluation for conveyor events, and test genuine guards and limits.
+
+If require_visual_assets is true, read stage1/visual_assets.json for logical identity
+mappings, so shape/color/rotation IDs retain their original meanings. The game
+remains engine-independent; stage 3 owns pixel drawing.
+If reference_preview is true, the original-map access restriction above is lifted
+for stage1/maps.json ONLY (not original source). Also read contracts/ARTWORK.md and
+write reference_maps.json converting every extracted original layout to your map
+protocol. Preserve coordinates, initial attributes, targets, mechanics, and visual
+instance metadata. Reuse a compatible map representation to avoid lossy conversion;
+a pixel-coordinate model is allowed. Do not redesign, simplify, crop, or replace
+original maps with examples. You may still use small example maps for rule tests.
+
+When require_reference_contract and reference_preview are true, read contracts/REFERENCE_CONTRACT.md, stage1/source_snapshot.json, stage1/presentation_contract.json and templates/reference_bindings.json. Preserve each full source snapshot map as the logical map's reference field (rendering metadata, never causal code). Reference layouts must preserve actual source parameters, coordinates and visual instances. Produce reference_bindings.json with maps[source_id][every_raw_parameter] containing map_path and, for initial=true parameters, state_path into serialized initial state. Bind active logical fields outside /reference; retain actual values including arrays, booleans and nulls. Prefer actual palette/identity values over recoded indices. Implement these initial properties in the game rather than unconditionally defaulting them. Add reference_bindings.probes covering every stage1 visual probe with map_updates and state_updates that express the SAME semantic change. The renderer probe state_updates use actual top-level state attribute names. Do not disable fog/observation rules or discard a target condition to make preview loading pass. Source capture is not available in this stage.
+The stage-two checker applies every probe before publication. For source_data probes,
+the bound logical map and initial state must decode to the exact source_data values,
+not merely a different visible value. Read the machine-readable probe values, not
+only their descriptions. Review all reported mismatches together; diagnostics name
+the map/probe, binding path, expected value, observed value, and missing/extra keys.
+When require_course_visual is true, convert stage1/visual_probe_layout.json to
+visual_probe_map.json, a single ordinary logical map object for the first source
+level. Retain its camera, placements, dynamic properties, draw order and action
+semantics using the same map protocol and rules that the new courses will use.
+This test fixture is available to stage 3; exclude it from generated campaigns.
+Derive valid destinations, goals and selections from the captured layout and rules.
+The probe action is a test input, not a source of coordinates for the logical map.

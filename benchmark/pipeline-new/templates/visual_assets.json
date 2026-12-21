@@ -1,0 +1,20 @@
+{
+  "schema_version": "pipeline-new/visual-assets/v1",
+  "game_id": "replace-with-game-id",
+  "summary": "Replace this scaffold with model-selected original artwork and a game-specific usage summary.",
+  "palette": ["#ffffff", "#cccccc", "#999999", "#666666", "#333333", "#000000", "#e53aa3", "#ff7bcc", "#f93c31", "#1e93ff", "#88d8f1", "#ffdc00", "#ff851b", "#921231", "#4fcc30", "#a356d6"],
+  "assets": {
+    "example": {
+      "description": "Replace with an original sprite or reusable motif.",
+      "roles": ["example-role"],
+      "usage": "Explain meaning, transformations, layering and applicable states.",
+      "pixels": [[-1, 0], [0, -1]],
+      "applicable_maps": [],
+      "metadata": {}
+    }
+  },
+  "bindings": [
+    {"role": "example-role", "asset_ids": ["example"], "usage": "Replace with a model-derived mapping.", "parameters": {}, "applicable_maps": []}
+  ],
+  "notes": []
+}

@@ -1,0 +1,76 @@
+Implement adapter.py exporting create_adapter(game, levels, seed). The returned object
+MUST inherit pipeline_new.adapter_base.AdapterBase, which inherits the pinned real
+ARCBaseGame. A standalone object or module functions with matching names are rejected.
+When require_course_visual is true, the normal course checker executes RESET and
+one native action on stage2/visual_probe_map.json through this adapter before a
+course can proceed. Both full frames must match independent SDK captures exactly.
+Read stage1/visual_probe_layout.json for the action and its meaning. Use identical
+state-driven rendering for the fixture and fresh levels; do not branch on fixture
+IDs, replay recorded frames, or read the checker's expected frames.
+Draw targets from the goal state used to decide victory. Place objects and use
+their bound artwork on fresh layouts by the same rules as on the source fixture.
+Read templates/adapter.py and contracts/INTERFACES.md first.
+Read stage1 rules with scope presentation: this stage owns appearance
+mappings and cosmetic final-frame feedback. Choose clear, consistent symbols for
+logical identities and matching targets; shape, color and rotation must remain
+distinguishable where they affect decisions. Reuse original pixel patterns and usage
+notes from stage1/visual_assets.json when supplied. Do not consult the original game
+script or add animation frames. Do not invent substitute artwork for supplied assets. Visibility constraints such as fog
+must still agree with the logical state. Never move game rules into the renderer.
+New workspaces contain the scaffold. Implement render_state(self, state, level) to
+return a 64x64 integer palette frame with values 0..15. Inherit the AdapterBase action
+converters. They carry native keys, including 7, and encoded clicks with x and y through
+ARC ActionInput. Match the Domain's click geometry to the coordinates of rendered objects.
+The renderer must not filter arbitrary legal screen clicks or implement game logic.
+create_adapter(game, levels, seed) returns Adapter(game, levels, seed). Do not define
+__init__, step, on_set_level, handle_reset, get_state, get_actions, snapshot, perform_action,
+or any fixed lifecycle method. Inherit all these methods unchanged. The base owns an
+isolated copy of the injected GameBase session and never reimplements game rules.
+Read stage2/game.py, map_protocol.json, example_maps.json and rule interpretations
+to design clear visuals. Render the new logical format, not the original game maps or
+sprite encoding. Preserve original artwork, palette, motif sizes and visual semantics. Coordinates,
+objects, player attributes, visibility, resources, and goals must agree with the state.
+Read the actual collected-item identifiers and dynamic fields from game.py; do not
+invent position encodings or render consumed objects from static lists unconditionally.
+Render decision-relevant player/goal colors, orientation (including symmetric shapes),
+conveyor directions, locked requirements, remaining resources and conditional objects.
+Write and run contrastive frame tests with run_python before finish: changing one
+visible decision-relevant attribute must change the corresponding pixels; consumption
+must hide an object after the player moves away. A marker already inside a filled
+shape in the same color cannot distinguish orientation. Interface checks alone do
+not verify these semantic visual properties.
+The fixed lifecycle calls GameBase.step, which calls transition exactly once, then paints
+one final frame and completes the ARC action. No animation or duplicate rule logic.
+The completed level stays visible until the next ordinary action. That action switches
+to the next level and executes there. RESET restores the full course without transition.
+On resume, migrate any older create_game/to_arc_action/snapshot module implementation
+into an AdapterBase subclass; preserve correct rendering and mappings. Run check against
+every extracted map, repair errors, and call finish only after check passes.
+
+When require_visual_assets is true, read contracts/ARTWORK.md. The worker places an
+unchanged visual_assets.json beside adapter.py; load it with
+Path(__file__).with_name("visual_assets.json") or embed matching constants. Do not
+reference absolute upstream paths or modify the package. Render from current state,
+not a frozen original screenshot. Coordinate placement for NEW logical maps may
+change, but preserve artwork and the meanings of shape/color/rotation IDs.
+Use the fixed ARC palette, never an unused custom RGB table. Draw transparent
+pixels by skipping negative values only, not zero. Composite original layers and
+relative offsets correctly. Do not draw glyphs in the same color as their filled
+background. Render target requirements from the same shape/color/rotation families
+as the player. Preserve original glyphs even when symmetric; do not replace shapes
+to make tests pass. If logic distinguishes visually identical orientations, retain
+the original glyph and add a small consistent orientation cue when necessary.
+
+When reference_preview is true, also read stage2/reference_maps.json and inspect all
+original layouts. Preserve their native pixel positioning and scale; do not expand
+them into a new centered grid. Use their visual instance data for static structures,
+and the game state for dynamic content, target requirements and HUD. Include all
+original goals, indicators, floor/wall motifs, switches and information constraints.
+Author and run contrastive tests for TARGET shape, color and rotation as well as
+player attributes. Change one distinguishable target requirement with player and
+layout unchanged and assert a difference inside that target's indicator region.
+The native check will render every converted original map to reference_frames.json.
+Only stages 1 through 3 are requested for this preview; do not generate a curriculum
+or campaigns. A preview is not proof that all original levels are solvable.
+
+When require_reference_contract and reference_preview are true, read contracts/REFERENCE_CONTRACT.md and stage1/presentation_contract.json. Fixed acceptance compares EVERY reference initial frame with the actual source capture and executes EVERY declared counterfactual in its original region. The checker owns the expected pixels; do not read source_frames.json. Render from the unchanged reference instances plus current logical state. You may import pipeline_new.rendering.render_reference for native camera, transforms, layers and transparency. This helper does not implement HUD interfaces or visibility restrictions; extract those formulas from the presentation rules and apply them from current state. Preserve original palette indices, actual colored glyphs and coordinates; do not draw replacement markers, recenter layouts, shift HUDs, cap resource indicators, or disable observation masks. All dynamic decision-relevant content must respond to current state, including original target requirements and consumed/hidden sprites. Initial-frame parity alone cannot pass the counterfactual checks. Inspect generated reference_frames.json only as your own diagnostic output, never use screenshots as renderer inputs.

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>关卡生成工作台 · Pipeline New</title><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/">P<span>7</span><div>PIPELINE NEW<small>智能体关卡生成工作台</small></div></a>
+    <div class="sidebar-label">工作区</div>
+    <label class="sr-only" for="project-select">项目</label><select id="project-select"><option value="">选择项目</option></select>
+    <button id="new-project" class="secondary full">+ 新建项目</button>
+    <nav aria-label="工作台导航">
+      <button data-tab="pipeline" class="nav active"><span>01</span> 生成流程</button>
+      <button data-tab="logs" class="nav"><span>02</span> 运行日志</button>
+      <button data-tab="artifacts" class="nav"><span>03</span> 阶段产物</button>
+      <button data-tab="play" class="nav"><span>04</span> 试玩与回放</button>
+      <button data-tab="settings" class="nav"><span>05</span> API 配置</button>
+    </nav>
+    <div class="sidebar-bottom"><span class="status-dot"></span> 关卡生成工作台<p>源码 → Domain → ARC<br>七个步骤，三条课程。</p><span id="version">v0.1.0</span></div>
+  </aside>
+  <main>
+    <header><div class="breadcrumb">工作台 <span>/</span> <span id="project-name">尚未选择项目</span></div><div class="header-right"><span class="pill">自托管服务</span><a id="export" class="secondary disabled" href="#">导出课程包 ↗</a></div></header>
+    <div id="notice" role="status" hidden></div>
+    <section id="tab-pipeline" class="tab">
+      <div class="page-heading"><div><div class="eyebrow">从规则出发，构建学习过程</div><h1>从游戏源码，到验证通关。</h1><p>提取规则、实现游戏，逐步生成并验证每一关。</p></div><div class="run-actions"><button id="run-next">运行下一步 <span>→</span></button><button id="run-all" class="secondary">运行剩余步骤</button></div></div>
+      <div class="metrics"><div><small>完成进度</small><strong id="metric-progress">0 <em>/ 7 步</em></strong></div><div><small>课程版本</small><strong>A <em>·</em> B <em>·</em> C</strong></div><div><small>API 请求次数</small><strong id="metric-requests">0</strong></div><div><small>Token 用量</small><strong id="metric-tokens">0</strong></div></div>
+      <div class="section-head"><h2>七步关卡生成流程</h2><span>第 1—5 步：dsh 子代理 · 第 6—7 步：确定性执行</span></div>
+      <div id="stages" class="stages"></div>
+      <details class="panel budget"><summary>执行预算 <span>每阶段独立计算，重试累计用量</span></summary><div id="budget-fields" class="form-grid"></div></details>
+    </section>
+    <section id="tab-logs" class="tab console-tab" aria-label="运行日志" hidden>
+      <div class="panel activity"><div class="section-head"><h2>实时控制台</h2><div class="task-actions"><select id="task-select" aria-label="任务历史"><option>暂无任务</option></select><button id="resume-task" class="secondary small">恢复任务</button><button id="cancel-task" class="secondary small danger">取消</button></div></div><div id="task-status" class="muted">暂无运行中的任务，请先选择项目并配置 API。</div><pre id="events" aria-live="polite">任务启动后，事件日志将显示在这里。</pre></div>
+    </section>
+    <section id="tab-artifacts" class="tab" hidden>
+      <div class="page-heading"><div><div class="eyebrow">检查产物，逐步完善</div><h1>每个步骤，都有迹可循。</h1><p>查看已发布文件与失败尝试，编辑 JSON 后会创建新版本。</p></div><button id="refresh-artifacts" class="secondary">刷新产物</button></div>
+      <div class="panel"><div class="artifact-toolbar"><select id="artifact-select" aria-label="产物"><option>选择产物</option></select><button id="save-artifact" disabled>保存修订</button><a id="download-artifact" class="secondary disabled" href="#">下载</a></div><div id="artifact-meta" class="muted">修改上游产物后，后续结果将标记为过期。</div><textarea id="artifact-editor" class="code-editor" aria-label="产物内容" spellcheck="false"></textarea></div>
+    </section>
+    <section id="tab-play" class="tab" hidden>
+      <div class="page-heading"><div><div class="eyebrow">真实引擎，实际验证</div><h1>一步动作，一次状态同步。</h1><p>试玩生成的课程，或查看已经验证的引擎回放。</p></div></div>
+      <div class="play-layout"><div class="panel game-panel"><div class="game-controls"><select id="variant" aria-label="课程版本"><option>A</option><option>B</option><option>C</option></select><button id="start-play">开始 / 重置课程</button></div><canvas id="game" width="64" height="64" aria-label="ARC 游戏画面"></canvas><div id="game-status" class="muted">完成第 5 步后即可开始试玩。</div><div id="game-actions" class="game-actions"></div><details><summary>查看当前状态</summary><pre id="game-state"></pre></details></div><div class="panel replay-panel"><h2>已验证回放</h2><p class="muted">回放画面来自第 7 步的真实 ARC 引擎执行。</p><select id="replay-select" aria-label="已验证关卡"><option>暂无已验证回放</option></select><div class="replay-controls"><button id="replay-back" class="secondary">←</button><button id="replay-toggle">播放</button><button id="replay-next" class="secondary">→</button></div><input id="replay-position" type="range" min="0" max="0" value="0" aria-label="回放进度"><div id="replay-label" class="muted">尚未加载回放画面</div><h3>验证范围</h3><p class="muted">第 2 步验证规则用例与游戏实现的一致性，第 7 步验证 ARC 适配。不要求与原脚本完全一致，学习效果需要另行实验。</p></div></div>
+    </section>
+    <section id="tab-settings" class="tab" hidden>
+      <div class="page-heading"><div><div class="eyebrow">连接模型，配置子代理</div><h1>配置模型，启动你的工作流。</h1><p>支持 DeepSeek 等兼容接口，可为每个步骤单独选择 API 配置。</p></div></div>
+      <div class="settings-layout"><form id="profile-form" class="panel"><h2>API 配置</h2><input type="hidden" id="profile-id"><label>配置名称<input id="profile-name" placeholder="DeepSeek" required></label><label>接口地址（Base URL）<input id="base-url" type="url" placeholder="https://api.deepseek.com/v1" required></label><label>模型名称<input id="model" placeholder="deepseek-chat" required></label><label>API 密钥<input id="api-key" type="password" autocomplete="off" placeholder="输入密钥；编辑时留空则保留原密钥"></label><div class="warning">密钥以明文保存在服务端本地，仅当前用户可访问；不会写入浏览器 localStorage 或导出包。</div><div class="button-row"><button type="submit">保存配置</button><button id="clear-profile" type="button" class="secondary">新建配置</button></div></form><div class="panel"><h2>已保存的连接</h2><div id="profiles" class="profile-list"><p class="muted">尚未添加 API 配置。</p></div></div></div>
+    </section>
+  </main>
+  <dialog id="project-dialog"><form id="project-form"><div class="eyebrow">从一个新项目开始</div><h2>新建项目</h2><label>项目名称<input id="new-name" value="LS20 课程" required></label><label>游戏标识<input id="new-game-id" value="ls20-9607627b" required></label><label>源码目录<input id="source-path" placeholder="留空使用内置的 LS20 原脚本"></label><p class="muted">服务端会将源码、地图及依赖复制为材料快照，并排除常见的环境配置和凭据文件。</p><div class="button-row"><button type="submit">创建快照</button><button type="button" id="close-dialog" class="secondary">取消</button></div></form></dialog>
+  <script type="module" src="/app.js"></script>
+</body></html>

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARC Playground</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,sans-serif;background:#101411;color:#edf1e8}*{box-sizing:border-box}body{margin:0}button,select{font:inherit}button{cursor:pointer}header{height:74px;border-bottom:1px solid #303831;display:flex;align-items:center;justify-content:space-between;padding:0 7%;}.brand{font-weight:800;letter-spacing:-.05em;font-size:21px}.brand i{display:inline-block;width:11px;height:11px;background:#c4f164;margin-right:10px}.badge{font-size:11px;letter-spacing:.13em;color:#a7b3a2;text-transform:uppercase}.badge:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#b7eb64;margin-right:9px}main{max-width:1260px;margin:auto;padding:48px 30px 70px}.eyebrow{color:#c4f164;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}h1{font-size:clamp(34px,5vw,58px);letter-spacing:-.055em;line-height:1;margin:14px 0}.intro{color:#a8b3a6;margin:0;line-height:1.6}.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;margin-top:36px}.board,.panel{background:#1a201b;border:1px solid #303b30;border-radius:12px}.board{padding:20px}.boardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.game-name{font-weight:700;letter-spacing:.03em}.state{color:#c5d0bf;font-size:12px}.screen{background:#0a0e0b;border-radius:6px;display:flex;align-items:center;justify-content:center;min-height:400px;overflow:hidden}.screen canvas{width:min(100%,600px);height:auto;image-rendering:pixelated;display:none;touch-action:manipulation}.empty{color:#839082;text-align:center;padding:30px}.under{display:flex;justify-content:space-between;color:#8d9a8a;font-size:12px;margin-top:16px}.panel{padding:24px;height:max-content}.label{display:block;color:#a9b5a5;text-transform:uppercase;letter-spacing:.13em;font-size:10px;font-weight:700;margin-bottom:10px}select{background:#111713;border:1px solid #3c493d;color:#edf1e8;width:100%;padding:13px;border-radius:6px}.start{width:100%;border:0;background:#c4f164;color:#182011;font-weight:800;border-radius:6px;padding:13px;margin-top:12px}.start:hover{background:#d4ff81}.separator{border:0;border-top:1px solid #303b30;margin:26px 0}.panel h2{font-size:17px;margin:0 0 8px}.hint{font-size:13px;color:#9aa99a;line-height:1.55;margin:0 0 18px}.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.controls button,.actions button,.reset{border:1px solid #3d493d;background:#252e26;color:#e9efe6;border-radius:6px;padding:10px}.controls button:hover,.actions button:hover,.reset:hover{background:#364337}.controls button:disabled,.actions button:disabled{opacity:.3;cursor:not-allowed}.controls .up{grid-column:2}.controls .left{grid-column:1}.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}.reset{width:100%;margin-top:14px}.small{color:#849282;font-size:11px;line-height:1.6;margin:16px 0 0}.error{color:#ffb7aa;min-height:20px;font-size:12px;margin-top:12px}@media(max-width:800px){header{padding:0 20px}main{padding:24px 16px}.layout{grid-template-columns:1fr;gap:8px;margin-top:20px}.screen{min-height:0;aspect-ratio:1}.board{padding:12px}.panel{display:contents}.game-controls,.game-settings{background:#1a201b;border:1px solid #303b30;border-radius:12px;padding:12px}.game-controls{order:1}.game-settings{order:2}.game-controls .separator,.game-controls h2,.game-controls .hint{display:none}.controls,.actions{max-width:420px;margin-left:auto;margin-right:auto}.controls button,.actions button{min-height:44px}.reset{min-height:44px}.error:empty{display:none}.small{margin-top:10px}}
+.collection-switch{display:flex;gap:4px;padding:4px;border:1px solid #3c493d;border-radius:8px;background:#111713;margin-bottom:12px}.collection-switch button{flex:1;padding:9px 4px;border:0;border-radius:5px;color:#afbaad;background:transparent;font-size:13px}.collection-switch button[aria-pressed="true"]{background:#34452b;color:#d1f69a;font-weight:700}.collection-switch button:focus-visible{outline:2px solid #c4f164}.collection-count{margin:0 0 16px;color:#b3c0ad;font-size:12px}@media(max-width:800px){.layout.accepted .game-settings{order:-1}}
+</style></head><body><header><div class="brand"><i></i>ARC / PLAYGROUND</div><div class="badge">Local session</div></header><main><div class="eyebrow">Explore the environments</div><h1>Play, observe, discover.</h1><p class="intro">Choose a downloaded game and explore it one action at a time.</p><div class="layout"><section class="board"><div class="boardhead"><span class="game-name" id="gameName">GAME DISPLAY</span><span class="state" id="state">Ready to play</span></div><div class="screen"><div class="empty" id="empty">Select a game to begin.<br><small>Your game will appear here.</small></div><canvas id="screen" width="64" height="64" aria-label="Game screen"></canvas></div><div class="under"><span id="progress">LEVELS —</span><span id="moves">ACTIONS 0</span></div></section><aside class="panel"><div class="game-settings">
+<div class="collection-switch" role="group" aria-label="Game collection">
+<button type="button" id="accepted" aria-pressed="false" disabled>已验收课程</button>
+<button type="button" id="all" aria-pressed="false" disabled>全部环境</button>
+</div>
+<p class="collection-count" id="collectionCount" hidden></p>
+<label class="label" id="gameLabel" for="games">Environment</label><select id="games"><option>Loading games...</option></select><div id="setPicker" hidden><label class="label" for="sets" style="margin-top:18px">套别</label><select id="sets"></select></div><label class="label" id="levelLabel" for="levels" style="margin-top:18px">Level</label><select id="levels" disabled><option>Start a game first</option></select><button class="start" id="start">Start game ↗</button><div class="error" id="error" role="status"></div></div><div class="game-controls"><hr class="separator"><h2>Controls</h2><p class="hint">Use the arrow keys or buttons. Click the game screen when ACTION 6 is available.</p><div class="controls"><button class="up" data-action="1">↑</button><button class="left" data-action="3">←</button><button data-action="2">↓</button><button data-action="4">→</button></div><div class="actions"><button data-action="5">Action 5</button><button data-action="6" title="Click the game screen">Click · 6</button><button data-action="7">Action 7</button></div><button class="reset" id="reset">↺ &nbsp; Reset level</button><button class="reset" id="reload">⟳ &nbsp; Reload level files</button><p class="small">Keyboard: arrows or 1–5 and 7. Press R to reset. Actions vary by game.</p></div></aside></div></main>
+<script>
+const $ = id => document.getElementById(id);
+const canvas = $('screen'), ctx = canvas.getContext('2d');
+const palette = ['#ffffff','#cccccc','#999999','#666666','#333333','#000000','#e53aa3','#ff7bcc','#f93c31','#1e93ff','#88d8f1','#ffdc00','#ff851b','#921231','#4fcc30','#a356d6'];
+const difficultyNames = ['基础', '进阶', '挑战'];
+let catalog = [], courses = [], families = new Map(), view = 'all', activeLevelCount = 0;
+let session = null, available = [], busy = false, moves = 0, activeGame = null, currentLevel = 1;
+async function request(path, body) { const response = await fetch(path, body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {}); const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Request failed.'); return data; }
+function render(data) { session = data.session || session; activeLevelCount = data.level_count; currentLevel = data.level;
+  if (selectionId() === activeGame) {
+    showLevels(activeGame, activeLevelCount, currentLevel);
+    saveSelection();
+  }
+  available = data.available_actions; const frame = data.frame; canvas.width = frame[0].length; canvas.height = frame.length; const pixels = ctx.createImageData(canvas.width, canvas.height); for (let y=0;y<canvas.height;y++) for (let x=0;x<canvas.width;x++) {const c=palette[frame[y][x]] || '#000000'; const n=(y*canvas.width+x)*4; pixels.data[n]=parseInt(c.slice(1,3),16); pixels.data[n+1]=parseInt(c.slice(3,5),16); pixels.data[n+2]=parseInt(c.slice(5,7),16); pixels.data[n+3]=255;} ctx.putImageData(pixels,0,0); canvas.style.display='block'; $('empty').style.display='none'; $('gameName').textContent=data.game_id.toUpperCase(); $('state').textContent=data.state.replaceAll('_',' '); $('progress').textContent=`LEVEL ${data.level} / ${data.level_count} · COMPLETED ${data.levels_completed}`; $('moves').textContent=`ACTIONS ${moves}`; updateControls(); }
+function selectedCourse(id) {
+  return courses.find(game => game.id === id);
+}
+function selectionId() {
+  return view === 'accepted' ? $('sets').value : $('games').value;
+}
+function selectSet(family, preferred) {
+  const choices = families.get(family) || [];
+  $('sets').replaceChildren(...choices.map(course =>
+    new Option(course.course_set.id.toUpperCase() + ' 套 · ' + course.course_set.title, course.id)));
+  const match = choices.find(course => course.course_set.id === preferred);
+  if (match) $('sets').value = match.id;
+}
+function showLevels(id, count, level) {
+  const select = $('levels');
+  const course = view === 'accepted' && selectedCourse(id);
+  const key = [view, id, count].join('/');
+  if (select.dataset.key !== key) {
+    const options = [];
+    for (let i = 0; i < count; i++) {
+      const record = course && course.accepted_levels[i];
+      const label = record
+        ? `${difficultyNames[Math.floor(3 * i / count)]} · 第 ${i + 1} 关 · 最短 ${record.bfs_steps} 步` +
+          (record.action_budget == null ? '' : ` · 预算 ${record.action_budget}`)
+        : `Level ${i + 1}`;
+      options.push(new Option(label, i + 1));
+    }
+    select.replaceChildren(...(count ? options : [new Option('Start a game first', '')]));
+    select.dataset.key = key;
+  }
+  select.value = count ? String(level) : '';
+}
+function saveSelection() {
+  const url = new URL(location.href);
+  url.searchParams.set('view', view);
+  if (activeGame && selectionId() === activeGame) {
+    url.searchParams.set('game', activeGame);
+    url.searchParams.set('level', currentLevel);
+  } else {
+    url.searchParams.delete('game');
+    url.searchParams.delete('level');
+  }
+  if (url.href !== location.href) history.replaceState(null, '', url);
+}
+function canPlay() {
+  return session && activeGame === selectionId();
+}
+function updateControls() {
+  const playable = !busy && canPlay();
+  document.querySelectorAll('[data-action]').forEach(b => {
+    b.disabled = !playable || !available.includes(Number(b.dataset.action));
+  });
+  $('reset').disabled = $('reload').disabled = !playable;
+  $('games').disabled = busy || !catalog.length;
+  $('sets').disabled = busy || view !== 'accepted';
+  $('accepted').disabled = busy || !courses.length;
+  $('all').disabled = busy || !catalog.length;
+  $('levels').disabled = busy || !(canPlay() || (view === 'accepted' && selectedCourse(selectionId())));
+  $('start').disabled = busy || !selectionId();
+  $('start').hidden = view === 'accepted' && canPlay() && !$('error').textContent;
+}
+async function start(level=1, gameId=selectionId(), reload=false) {
+  if (busy || !gameId) return;
+  busy = true;
+  updateControls();
+  $('error').textContent = '';
+  try {
+    const data = await request('/api/start', {game_id:gameId, level, session, reload});
+    moves = 0;
+    activeGame = gameId;
+    render(data);
+  } catch (e) {
+    $('error').textContent = e.message;
+    if (canPlay()) showLevels(activeGame, activeLevelCount, currentLevel);
+  } finally {
+    busy = false;
+    updateControls();
+  }
+}
+async function action(id, extra={}) {if(busy || !canPlay() || (id && !available.includes(id)))return; busy=true; updateControls(); $('error').textContent=''; try {const data=await request('/api/action',{session,action:id,...extra}); moves=id===0?0:moves+1; render(data);} catch(e){$('error').textContent=e.message;} finally {busy=false;updateControls();} }
+function showCollection(next, preferred, level=1, autoStart=false) {
+  if (busy) return;
+  view = next;
+  const filtered = view === 'accepted';
+  document.querySelector('.layout').classList.toggle('accepted', filtered);
+  $('accepted').setAttribute('aria-pressed', String(filtered));
+  $('all').setAttribute('aria-pressed', String(!filtered));
+  $('collectionCount').hidden = !filtered;
+  $('gameLabel').textContent = filtered ? '游戏' : 'Environment';
+  $('setPicker').hidden = !filtered;
+  $('levelLabel').textContent = filtered ? '关卡与难度' : 'Level';
+  const select = $('games');
+  select.replaceChildren();
+  if (filtered) {
+    select.append(...Array.from(families.keys(), family => new Option(family.toUpperCase(), family)));
+    const previous = selectedCourse(preferred);
+    if (previous) select.value = previous.course_set.game;
+    selectSet(select.value, previous?.course_set.id);
+  } else {
+    for (const [category, label] of [['custom','Custom'], ['official','Official'], ['other','Other']]) {
+      const matching = catalog.filter(game => game.category === category);
+      if (!matching.length) continue;
+      const group = document.createElement('optgroup');
+      group.label = label;
+      group.append(...matching.map(game => new Option(`${game.title}  ·  ${game.id}`, game.id)));
+      select.append(group);
+    }
+  }
+  if (!filtered && [...select.options].some(option => option.value === preferred)) select.value = preferred;
+  const gameId = selectionId();
+  if (!gameId) {
+    select.append(new Option('No downloaded games', ''));
+    $('error').textContent = 'No local games found in environment_files.';
+  }
+  if (gameId && gameId === activeGame) {
+    showLevels(gameId, activeLevelCount, currentLevel);
+    saveSelection();
+  } else if (filtered && gameId) {
+    const count = selectedCourse(gameId).accepted_levels.length;
+    const initial = level >= 1 && level <= count ? level : 1;
+    showLevels(gameId, count, initial);
+    start(initial, gameId);
+  } else {
+    showLevels(gameId, 0, 0);
+    if (autoStart && gameId) start(level, gameId);
+    else saveSelection();
+  }
+  updateControls();
+}
+$('accepted').onclick = () => showCollection('accepted', activeGame, currentLevel);
+$('all').onclick = () => showCollection('all', activeGame);
+function startSelectedSet() {
+  const id = selectionId();
+  const count = selectedCourse(id).accepted_levels.length;
+  const level = Math.min(Number($('levels').value) || 1, count);
+  showLevels(id, count, level);
+  start(level, id);
+}
+$('games').onchange = () => {
+  if (view === 'accepted') {
+    const sid = selectedCourse(selectionId())?.course_set.id;
+    selectSet($('games').value, sid);
+    startSelectedSet();
+  } else {
+    const id = selectionId();
+    showLevels(id, id === activeGame ? activeLevelCount : 0, currentLevel);
+    updateControls();
+  }
+};
+$('sets').onchange = startSelectedSet;
+$('start').onclick = () => start(view === 'accepted' ? Number($('levels').value) || 1 : 1);
+$('levels').onchange = () => start(Number($('levels').value));
+$('reset').onclick = () => start(currentLevel, activeGame);
+$('reload').onclick = () => start(currentLevel, activeGame, true);
+ document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.action); if(id===6){$('error').textContent='Click a position on the game screen.'; return;} action(id);});
+canvas.addEventListener('click',e=>{const r=canvas.getBoundingClientRect(); action(6,{x:Math.min(63,Math.floor((e.clientX-r.left)*64/r.width)),y:Math.min(63,Math.floor((e.clientY-r.top)*64/r.height))});});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT' || e.repeat)return; const map={ArrowUp:1,ArrowDown:2,ArrowLeft:3,ArrowRight:4,'1':1,'2':2,'3':3,'4':4,'5':5,'7':7,r:0,R:0}; if(e.key in map){e.preventDefault();map[e.key]===0 ? (canPlay() && start(currentLevel,activeGame)) : action(map[e.key]);}});
+(async () => {
+  try {
+    catalog = await request('/api/games');
+    courses = catalog.filter(game => game.course_set && game.accepted_levels?.length);
+    for (const course of courses) {
+      const family = course.course_set.game;
+      if (!families.has(family)) families.set(family, []);
+      families.get(family).push(course);
+    }
+    const count = courses.reduce((sum, game) => sum + game.accepted_levels.length, 0);
+    $('collectionCount').textContent = `${families.size} 款游戏 · ${courses.length} 套课程 · ${count} 关`;
+    const params = new URLSearchParams(location.search);
+    let requested = catalog.find(game => game.id === params.get('game'));
+    let level = Number(params.get('level')) || 1;
+    if (params.get('view') !== 'all' && requested?.id.endsWith('-visualcourse')) {
+      const legacyFamily = requested.id.split('-')[0];
+      for (const course of families.get(legacyFamily) || []) {
+        const index = course.accepted_levels.findIndex(record => record.legacy_level === level);
+        if (index >= 0) {
+          requested = course;
+          level = index + 1;
+          break;
+        }
+      }
+    }
+    const useAll = params.get('view') === 'all' || !courses.length || (requested && !requested.course_set);
+    showCollection(useAll ? 'all' : 'accepted', requested?.id,
+                   Number.isSafeInteger(level) && level > 0 ? level : 1, Boolean(requested));
+  } catch (e) {
+    $('games').replaceChildren(new Option('Unable to load games', ''));
+    $('error').textContent = e.message;
+  }
+  updateControls();
+})();
+</script></body></html>

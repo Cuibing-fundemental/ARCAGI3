@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src data:;style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none'">
+<title>4B 与 9B · 末段强化学习逐关对照</title>
+<style>
+:root{--ink:#0e3035;--quiet:#4f6970;--hint:#d8e2df;--sea:#006f61;--right:#086a52;--left:#305b87;--loss:#9d3828;--paper:#f9fbf8;--mint:#e2f5ea}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.5 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}header{background:#0c2d34;color:white}main,header>div{width:min(1120px,94%);margin:auto}
+header>div{padding:20px 0 22px}header small{font-weight:700;color:#98eac4;letter-spacing:1px}h1{font-size:clamp(22px,2.4vw,32px);line-height:1.43;margin:3px 0}
+header p{color:#d5e6df;font-size:14px}h2{font-size:21px}h3{font-size:17px}
+section{border-bottom:1px solid var(--hint);padding:16px 0}
+.row,.tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.row{justify-content:space-between}.tools{justify-content:flex-start}
+select,input,button{font:inherit;color:var(--ink);accent-color:var(--sea)}
+select,button{background:white;border:1px solid #afc4bb;border-radius:6px;max-width:100%;min-height:32px;padding:4px 10px;cursor:pointer}
+button:hover:enabled,select:hover{border-color:var(--sea)}button:disabled{opacity:.43;cursor:default}
+button[aria-pressed="true"]{background:var(--sea);color:white;border-color:var(--sea)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #b96a10;outline-offset:2px}
+#quick,#modes,#filters,#compare,#slider{margin:9px 0}
+#quick button,#modes button,#compare select{font-size:14px}
+#quick button[data-k="0"]{margin-right:9px}label{display:flex;align-items:center;gap:5px}
+.muted,details,footer{color:var(--quiet);font-size:14px}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+td,th{padding:7px;text-align:center;border-bottom:1px solid var(--hint);overflow-wrap:anywhere}
+th{font-size:14px;font-weight:600;color:var(--quiet)}
+td strong{font-size:21px;display:inline-block;margin-right:6px}
+td small{font-size:13px;color:var(--quiet)}
+#summary th:first-child{width:11%}#summary th:last-child{width:19%}
+#summary td:nth-child(4){background:var(--mint);color:var(--sea)}
+#summary tr:last-child td,#summary tr:last-child th{border-bottom:0}
+#summary tbody tr th{font-size:18px;color:var(--ink)}
+#summary td:last-child{font-size:19px;font-weight:700}
+#note{margin:6px 0 4px;font-weight:600}summary{cursor:pointer;color:var(--sea);padding:3px 0}
+details p{margin:6px 0;max-width:990px}
+#gain{font-weight:600;color:var(--sea)}
+#compare{padding:9px 0 1px}#compare span{font-size:14px;color:var(--quiet)}
+#left{border:1px solid var(--left);color:var(--left);font-weight:600}
+#right{border:1px solid var(--right);color:var(--right);font-weight:600}
+#step{min-width:80px;flex:1}#where{text-align:right;font-weight:600;min-width:55px}
+#cases button{font-size:13px;min-height:28px;padding:2px 8px}#cases{margin:4px 0 9px}
+#caption{font-size:14px;color:var(--quiet)}
+#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+article{background:white;border:1px solid var(--hint);border-top:3px solid var(--left);border-radius:8px;padding:13px;min-width:0}
+article:last-child{border-top-color:var(--right)}
+.screen{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0;align-items:start}
+img{display:block;aspect-ratio:1;width:100%;height:auto;image-rendering:pixelated;background:#142f36}
+.status,.rule,.next{font-weight:700}.good{color:var(--sea)}.bad{color:var(--loss)}
+.status{font-size:14px}.rule{font-size:16px}.quote{font:14px/1.45 system-ui,sans-serif;color:var(--quiet);overflow-wrap:anywhere;margin:8px 0}
+.evidence{padding:7px 9px;color:var(--ink);background:#eff6f2;border-left:3px solid #70b59f;font-size:14px}
+.next{margin:8px 0 5px}.moves{display:flex;gap:4px;flex-wrap:wrap;max-height:101px;overflow:auto;padding:4px 2px}
+.moves button{font-size:14px;min-height:28px;padding:2px 7px}
+#help{margin:8px 0}#reference{overflow-wrap:anywhere;max-height:110px;overflow:auto}
+pre{background:#edf3ef;white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid var(--sea);padding:10px;font:14px/1.55 Consolas,monospace;color:var(--ink);margin:7px 0 13px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:6px;max-height:280px;overflow:auto;padding:3px;margin:8px 0}
+#grid button{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px}
+.marks{display:flex;gap:4px}.marks i{width:9px;height:9px;border:1px solid #6c8687;border-radius:50%}
+.marks .ok{background:var(--sea);border-color:var(--sea)}#grid button[aria-pressed=true] i{border-color:white}#grid button[aria-pressed=true] .ok{background:white}
+footer{padding:14px 0 25px}#empty{margin:10px 0}
+@media(max-width:960px){.screen{grid-template-columns:1fr}img{margin:auto;max-width:315px}}
+@media(max-width:720px){#cards{grid-template-columns:1fr}header>div{padding:15px 0}.tools{gap:6px}h2{font-size:18px}td,th{padding:5px 3px;font-size:12px}
+#summary td strong,#summary td:last-child,#summary tbody tr th{font-size:16px}#summary td small{display:block;font-size:12px}#summary td strong{margin:0}
+.screen{grid-template-columns:1fr 1fr;gap:10px}.evidence{padding:5px;font-size:12px}.rule{font-size:14px}.quote{font-size:13px}
+#slider{gap:5px}#slider button{padding:4px 7px;font-size:13px}#step{min-width:55px}#grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+#left,#right{font-size:13px;max-width:42%;padding:5px}#compare{gap:4px}#compare span{font-size:12px}
+#jump{flex:1 0 auto}#compare button{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div><small>ARC-AGI-3　/　Qwen3.5　/　末段强化学习</small>
+<h1>规则奖励对 4B 和 9B 各有多大帮助？</h1>
+<p>在相同起点比较通关结果。两种规模都先根据历史写一句规则，再选择一个动作。下方可逐步查看模型原话、实际画面和核验记录。</p></div></header>
+<main>
+<section>
+<div class="row"><h2>通关结果　<span class="muted" id="scope"></span></h2><div class="tools">
+<select id="source" aria-label="关卡来源"><option value="all">全部来源</option><option value="official">官方关</option><option value="custom">自建关</option></select>
+<label><input type="checkbox" id="strict">只看交接前已有操作的关</label></div></div>
+<div id="quick" class="tools"></div>
+<table id="summary"><thead><tr><th>规模</th><th>SFT</th><th>仅奖通关</th><th>加规则</th><th>规则奖励净增</th></tr></thead><tbody id="totals"></tbody></table>
+<p id="note"></p>
+<details><summary>怎样训练、交接和计分？</summary>
+<p>每种规模分别从已有的 SFT 权重出发。两组强化学习均在相同的 90 个自建训练关上重放最短路径，剩 5 至 10 步交给模型。每个模型的两个奖励组各有 342 个起点，每个起点尝试 8 次。成功得 1 分，加规则组每局还有至多 0.25 分的附加奖励。</p>
+<p>每关每种设置只试一次。从开局时不给专家前缀，使用整关预算。末段评测先重放参考解的前面部分。自建关按最短路径，官方关按已验证录像。参考解过短时从开局开始，可勾选“只看交接前已有操作的关”排除这部分。各档会重复使用相同的关卡。</p>
+<p>表中净增为同规模加规则组减仅奖通关组的通过关数。下方回放以右侧模型相对左侧模型的变化为准。观察到的差异来自一次训练，不能据此确定多次重训后仍有同样的提升。</p>
+<p>每步离线分取本关近期操作中符合规则的比例，乘同玩法其他留出关的符合比例，再换算为百分制。训练时只用训练关。历史中没有对应操作、外部证据不足两次或语句无法解析均为 0 分。末 5 至 10 步交接前有历史时，另在当时画面实测每个匹配的候选操作，排除转场和失败，展示预测成立次数与可测次数。</p>
+</details>
+</section>
+<section>
+<div class="row"><h2>规则与行动</h2><span id="gain"></span></div>
+<div class="tools" id="modes"></div>
+<div class="tools" id="compare"><select id="left" aria-label="左侧模型"></select><span>对比</span><select id="right" aria-label="右侧模型"></select>
+<select id="filter" aria-label="按结果筛选"><option value="all">全部结果</option><option value="new">右侧新增通关</option><option value="lost">右侧丢失关卡</option><option value="both">共同通过</option><option value="first">首步动作不同</option><option value="rule">首句规则不同</option><option value="better">右侧首句得分更高</option><option value="switch">参考后段含动作切换</option></select></div>
+<div class="tools" id="filters"><select id="level" aria-label="选择关卡"></select><span id="count" class="muted"></span><button id="jump">跳到首次不同动作</button></div>
+<div class="tools" id="cases"></div>
+<p hidden id="empty">当前条件下没有符合筛选的关卡。</p>
+<div id="viewer">
+<p id="caption"></p>
+<div class="tools" id="slider"><button id="reset">回到起点</button><button id="prev">上一步</button>
+<input type="range" min="0" step="1" value="0" id="step" aria-label="已执行动作数"><button id="next">下一步</button><span id="where"></span></div>
+<div id="cards"></div>
+<p class="muted" id="help">当前显示决策前的画面。点击动作可以跳转，点“下一步”查看执行结果。较早结束的一组停在最终画面。</p>
+<details id="routes"><summary>在哪一步偏离了所有最短解？</summary>
+<p>仅在自建关有历史的末 5 至 10 步测算。每走一步，用求解器检查余下预算内能否通关，允许走不同于示范的路线。下方补全由原生环境验证，后续动作未必在模型的候选菜单中。</p>
+<p id="routeChoices"></p><div id="routeSteps"></div></details>
+<details id="cross"><summary>把模型写的规则反过来，首步会变吗？</summary>
+<p>分别固定两个加规则模型的权重与观察，对各自生成的原句、方向相反的句子和去掉句子三种情况重新推理。表中只列第一步，不计入实际通关结果。</p>
+<table><thead><tr><th>动作模型</th><th>原句</th><th>反义句</th><th>去掉原文</th></tr></thead><tbody id="crossCells"></tbody></table></details>
+<details id="questions"><summary>查看接手第一步的两次模型输入</summary><p>同一交接点，第一次调用的历史相同。第二次调用含上方所选模型的规则原文、画面摘要、近期动作和相似演示。</p>
+<b>第一次调用，归纳规则</b><pre id="question"></pre>
+<div class="tools"><b>第二次调用，选择动作</b><select id="policy" aria-label="选择输入"></select></div><pre id="decision"></pre></details>
+<details><summary>查看交接前的动作和后续参考解</summary><p id="history"></p><p id="reference"></p><p>后续参考解只供离线核对，未出现在正式模型请求中。</p></details>
+</div>
+</section>
+<section><div class="row"><h2>逐关索引</h2><span class="muted">两个圆点分别代表左、右两组，实心为通过。</span></div><div id="grid"></div></section>
+<footer>模型生成的原始英文保留在画面旁。中文只转述能明确解析的规则。所有画面均由原生引擎按记录重放并核对摘要。本页可以离线使用。</footer>
+</main>
+<script type="application/json" id="text">
+{"models":["4B · SFT","4B · 仅奖通关","4B · 加规则","9B · SFT","9B · 仅奖通关","9B · 加规则"],
+"modes":[[4,5,"9B 加规则前后"],[1,2,"4B 加规则前后"],[2,5,"两种规模加规则后"],[0,3,"两种规模的 SFT"],[3,5,"9B 与自身 SFT"],[0,2,"4B 与自身 SFT"]],
+"directions":{"U":"上","D":"下","L":"左","R":"右","S":"功能键","Z":"撤销"},"verbs":{"moves left":"重心向左移","moves right":"重心向右移","moves up":"重心向上移","moves down":"重心向下移","gains pixels":"像素数增加","loses pixels":"像素数减少"},
+"choices":"首步候选中仍能按时通关的操作","routeFail":"步起无法按时通关","solved":"按最短步数通关","goto":"查看第","fill":"若保留此前操作，求解器给出的后续示例","tail":"末","step":"步","opening":"从开局","unit":"关","same":"两种规模从规则奖励中获得的净增关数相同。","eq":"净增关数之差（9B 减 4B）","official":"官方","custom":"自建","new":"新增","lost":"丢失","net":"净增","changed":"胜负有变化","before":"交接前最近动作","after":"参考解余下动作","length":"参考解","prefix":"已重放","cap":"动作预算","none":"无","won":"通过","miss":"未通过","nohistory":"尚无操作历史","na":"无法按规定句式核验","click":"点击颜色","press":"按","effect":"后，颜色","of":"的","history":"历史","others":"其他关","score":"离线核验","points":"分","now":"交接点实测","untested":"无可测候选","end":"本局已结束","action":"执行","nth":"第","empty":"空白回复"}
+</script>
+<script id="data" type="application/json"><!--DATA--></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const L=JSON.parse($("text").textContent);
+const {items,png}=JSON.parse($("data").textContent);
+const budgets=[0,3,5,6,7,8,9,10].filter(n=>items.some(r=>r.k===n));
+let k=budgets[0],left=4,right=5,visible=[],current=null,chosen="",pivot=-1;
+const el=(tag,cls,word)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(word!=null)e.textContent=word;return e};
+const move=x=>L.directions[x]||x;
+const fmtK=n=>n?L.tail+" "+n+" "+L.step:L.opening;
+const sign=n=>n>0?"+"+n:String(n);
+function name(id,short=false){
+ const [g,v,c]=id.split("-");
+ return (short?"":(v==="official"?L.official:L.custom)+" ")+g.toUpperCase()+" "+(v==="official"?"L":"C")+parseInt(c.replace(/\D/g,""),10);
+}
+function sentence(m){
+ const p=m[2];if(!p)return /no action|no move/i.test(m[1])?L.nohistory:L.na;
+ const [cond,c,verb]=p;
+ return (cond.startsWith("click-")?L.click+" "+cond.slice(6):L.press+move(cond))+L.effect+" "+c+" "+L.of+L.verbs[verb]+"。";
+}
+function setup(){
+ for(const id of ["left","right","policy"]){
+    L.models.forEach((label,n)=>$(id).add(new Option(label,String(n))));
+ }
+ for(const n of budgets){
+    const b=el("button","",fmtK(n));b.dataset.k=n;
+    b.onclick=()=>{k=n;refresh()};$("quick").append(b);
+ }
+ for(const [a,b,label] of L.modes){
+    const btn=el("button","",label);btn.dataset.mode=String(a)+String(b);
+    btn.onclick=()=>{left=a;right=b;refresh()};$("modes").append(btn);
+ }
+}
+function resultTable(rows){
+ const totals=Array.from({length:6},(_,j)=>rows.reduce((n,r)=>n+r.series[j].won,0));
+ $("totals").replaceChildren();
+ const gains=[totals[2]-totals[1],totals[5]-totals[4]];
+ for(const [j,g] of gains.entries()){
+   const row=el("tr");
+   row.append(el("th","",j?"9B":"4B"));
+   for(let col=0;col<3;col++){
+      const n=totals[j*3+col];
+      const cell=el("td");cell.append(el("strong","",n+" / "+rows.length),el("small","",rows.length?(100*n/rows.length).toFixed(2)+"%":"—"));row.append(cell);
+   }
+   row.append(el("td",g>0?"good":g<0?"bad":"",sign(g)));$("totals").append(row);
+ }
+ const diff=gains[1]-gains[0];
+ $("note").textContent=diff?L.eq+"　"+sign(diff)+" "+L.unit:L.same;
+}
+function refresh(){
+ const src=$("source").value,rule=$("filter").value;
+ $("left").value=left;$("right").value=right;$("policy").value=right;
+ Array.from($("left").options).forEach(o=>o.disabled=Number(o.value)===right);
+ Array.from($("right").options).forEach(o=>o.disabled=Number(o.value)===left);
+ $("strict").disabled=!k;
+ if(!k)$("strict").checked=false;
+ for(const b of $("quick").children)b.setAttribute("aria-pressed",String(Number(b.dataset.k)===k));
+ for(const b of $("modes").children)b.setAttribute("aria-pressed",String(b.dataset.mode===String(left)+String(right)));
+ const pairs=items.filter(r=>r.k===k&&(src==="all"||r.source===src)&&(!$("strict").checked||!!r.prefix));
+ $("scope").textContent=fmtK(k)+"　·　"+pairs.length+" "+L.unit;
+ resultTable(pairs);
+ const change=r=>r.series[right].won-r.series[left].won;
+ const plus=pairs.filter(r=>change(r)>0),minus=pairs.filter(r=>change(r)<0);
+ $("gain").textContent=L.new+" "+plus.length+"　"+L.lost+" "+minus.length+"　"+L.net+" "+sign(plus.length-minus.length);
+ visible=pairs.filter(r=>{
+   const a=r.series[left],b=r.series[right],x=a.moves[0],y=b.moves[0];
+   return {all:true,new:change(r)>0,lost:change(r)<0,both:a.won&&b.won,first:x[0]!==y[0],
+           rule:x[1]!==y[1],better:y[5]>x[5],switch:new Set(r.reference).size>1}[rule];
+ });
+ $("level").replaceChildren();$("grid").replaceChildren();$("cases").replaceChildren();
+ const changed=visible.filter(r=>change(r)!==0);
+ if(changed.length){
+    $("cases").append(el("span","muted",L.changed));
+    for(const r of changed.slice(0,10)){
+       const b=el("button",change(r)>0?"good":"bad",(change(r)>0?"+ ":"− ")+name(r.key,true));
+       b.dataset.key=r.key;b.onclick=()=>{choose(r.key);if(pivot>=0)paint(pivot)};$("cases").append(b);
+    }
+ }
+ for(const r of visible){
+   $("level").add(new Option(name(r.key),r.key));
+   const b=el("button","",name(r.key,true));b.dataset.key=r.key;b.title=name(r.key);
+   const dots=el("span","marks");
+   for(const i of [left,right])dots.append(el("i",r.series[i].won?"ok":""));
+   b.append(dots);b.onclick=()=>{choose(r.key);$("compare").scrollIntoView({block:"start"})};
+   $("grid").append(b);
+ }
+ $("count").textContent=visible.length+" "+L.unit;
+ $("empty").hidden=!!visible.length;$("viewer").hidden=!visible.length;$("level").disabled=!visible.length;
+ $("jump").disabled=!visible.length;
+ if(visible.length)choose(visible.find(r=>r.key===chosen)?.key||changed[0]?.key||visible[0].key);
+}
+function choose(id){
+ chosen=id;current=visible.find(x=>x.key===id);$("level").value=id;
+ const r=current;
+ $("caption").textContent=name(id)+"　·　"+L.length+" "+r.length+" "+L.step+"　·　"+L.prefix+" "+r.prefix+" "+L.step+"　·　"+L.cap+" "+r.limit+" "+L.step;
+ for(const b of $("grid").children)b.setAttribute("aria-pressed",String(b.dataset.key===id));
+ $("history").textContent=L.before+"　"+(r.history.map(move).join(" → ")||L.none);
+ $("reference").textContent=L.after+"　"+r.reference.map(move).join(" → ");
+ $("question").textContent=r.request;showDecision();
+ $("routes").hidden=!r.routes;
+ $("routeSteps").replaceChildren();
+ if(r.routes){
+    const [total,choices,counts]=r.routes;
+    $("routeChoices").textContent=L.choices+"（"+choices.length+" / "+total+"）　"+(choices.map(move).join(" · ")||L.none);
+    for(const i of [left,right]){
+        const [n,tail]=counts[i],line=el("p");
+        line.append(el("b","",L.models[i]+"　"));
+        if(n===k)line.append(el("span","good",L.solved));
+        else{
+          line.append(el("span","bad",L.nth+" "+(n+1)+" "+L.routeFail+"　"));
+          const b=el("button","",L.goto+" "+(n+1)+" "+L.step);b.onclick=()=>paint(n);line.append(b);
+          if(tail.length)line.append(el("div","muted",L.fill+"　"+tail.map(move).join(" → ")));
+        }
+        $("routeSteps").append(line);
+    }
+ }
+ $("cross").hidden=!r.probes;$("crossCells").replaceChildren();
+ if(r.probes)for(const i of [0,1]){
+    const t=el("tr");t.append(el("th","",i?"9B":"4B"));
+    for(const v of r.probes.slice(i*3,i*3+3))t.append(el("td","",move(v)));
+    $("crossCells").append(t);
+ }
+ const a=r.series[left].moves,b=r.series[right].moves;
+ pivot=a.findIndex((m,j)=>b[j]&&b[j][0]!==m[0]);
+ $("jump").disabled=pivot<0;
+ $("step").max=Math.max(a.length,b.length);
+ $("cards").replaceChildren();
+ for(const i of [left,right]){
+   const s=r.series[i],article=el("article"),title=el("div","row");
+   title.append(el("h3","",L.models[i]),el("span",s.won?"status good":"status bad",s.won?L.won:L.miss));
+   const screen=el("div","screen"),rightPane=el("div");
+   const picture=el("img");picture.alt=name(id)+" · "+L.models[i];picture.width=64;picture.height=64;
+   rightPane.append(el("div","rule"),el("div","quote"),el("div","evidence"));
+   screen.append(picture,rightPane);
+   const nav=el("div","moves");
+   s.moves.forEach((m,p)=>{
+      const b=el("button","",move(m[0]));b.title=L.nth+" "+(p+1)+" "+L.step;b.onclick=()=>paint(p);nav.append(b);
+   });
+   article.append(title,screen,el("div","next"),nav);$("cards").append(article);
+ }
+ paint(0);
+}
+function showDecision(){$("decision").textContent=current.series[Number($("policy").value)].decision}
+function paint(at){
+ const max=Number($("step").max),t=Math.max(0,Math.min(max,at));
+ $("step").value=t;$("where").textContent=t+" / "+max;$("prev").disabled=t===0;$("next").disabled=t>=max;
+ [left,right].forEach((arm,i)=>{
+   const s=current.series[arm],card=$("cards").children[i],m=s.moves[t];
+   const idx=Math.min(t,s.moves.length),ev=card.querySelector(".evidence");ev.replaceChildren();
+   card.querySelector("img").src="data:image/png;base64,"+png[s.frames[idx]];
+   card.querySelector(".rule").textContent=m?sentence(m):L.end;
+   card.querySelector(".quote").textContent=m?(m[1]||L.empty):"";
+   if(m){
+     if(m[2]){
+       ev.append(el("div","",L.history+" "+m[3].join("/")+" · "+L.others+" "+m[4].join("/")),
+          el("strong","",L.score+" "+m[5].toFixed(1)+" "+L.points));
+       if(!t&&s.probe)ev.append(el("div","",L.now+" "+(s.probe[1]?s.probe.join("/"):L.untested)));
+     }else ev.textContent=L.na;
+   }else ev.textContent=(s.won?L.won:L.miss)+" · "+idx+" "+L.step;
+   card.querySelector(".next").textContent=m?L.nth+" "+(t+1)+" "+L.step+"　"+L.action+"　"+move(m[0]):"";
+   const nav=card.querySelector(".moves");
+   [...nav.children].forEach((b,j)=>b.setAttribute("aria-pressed",String(j===t)));
+   if(nav.children[t])nav.scrollTop=nav.children[t].offsetTop-nav.children[0].offsetTop;
+ });
+}
+function anchor(){
+ const [n,id,a,b,x]=location.hash.slice(1).split("/");
+ if(!budgets.includes(+n)||![a,b].every(z=>/^[0-5]$/.test(z))||a===b||!items.some(r=>r.key===id&&r.k===+n))return;
+ k=+n;chosen=id;left=+a;right=+b;
+ $("source").value=$("filter").value="all";$("strict").checked=false;refresh();
+ if(x==="diff"&&pivot>=0)paint(pivot);else if(Number.isInteger(+x))paint(+x);
+}
+for(const id of ["strict","source","filter"])$(id).onchange=refresh;
+$("level").onchange=()=>choose($("level").value);
+$("policy").onchange=showDecision;
+$("left").onchange=()=>{left=+$("left").value;refresh()};
+$("right").onchange=()=>{right=+$("right").value;refresh()};
+$("step").oninput=()=>paint(+$("step").value);
+$("jump").onclick=()=>{if(pivot>=0)paint(pivot)};
+$("reset").onclick=()=>paint(0);
+$("prev").onclick=()=>paint(+$("step").value-1);
+$("next").onclick=()=>paint(+$("step").value+1);
+setup();refresh();anchor();window.onhashchange=anchor;
+</script>
+</body></html>

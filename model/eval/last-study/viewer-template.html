@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>末段强化学习 · 逐步对照</title>
+<style>
+:root{--ink:#0f3138;--text:#46626c;--green:#006e5e;--bad:#a4422e;--line:#d1dfd9;--paper:#fafbf8;--wash:#e4f4eb}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);font:15px/1.6 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+header{background:#0d2d34;color:#fff}main,header>div{width:min(1160px,94%);margin:auto}
+header>div{padding:20px 0 21px}h1,h2,h3,p{margin:0}h1{font-size:clamp(22px,3vw,32px);line-height:1.4}
+header p{font-size:14px;color:#d5e2e0}header small{color:#94ebc0;font-weight:600;letter-spacing:.5px}
+section{padding:16px 0 19px;border-bottom:1px solid var(--line)}
+h2{font-size:21px}h3{font-size:17px}.row,.controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.controls{justify-content:flex-start}.controls label{display:flex;align-items:center;gap:5px}
+#count,#caption,.caption,footer,details{color:var(--text);font-size:14px}
+select,input,button{font:inherit;color:var(--ink);accent-color:var(--green)}
+select,button{max-width:100%;min-height:35px;background:white;border:1px solid #b6ccc5;border-radius:6px;padding:4px 10px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+button:hover:enabled,select:hover{box-shadow:inset 0 0 0 1px var(--green)}
+button:disabled{opacity:.43;cursor:default}:focus-visible{outline-offset:3px;outline:2px solid #ac6723}
+#summary{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:10px 0 0}
+#summary div{border-top:2px solid #83b4a9;padding:7px 0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px}
+#summary strong{font-size:23px;color:var(--green)}#summary small{color:var(--text);font-size:13px}
+#quick{margin:8px 0}#quick button{font-size:14px;min-height:30px}summary{cursor:pointer;color:var(--green)}
+details p{max-width:980px;margin:6px 0}#filters{margin:10px 0}#gain{color:var(--green);font-weight:600}
+#slider{margin:8px 0 12px}#step{min-width:70px;flex:1}#where{font-weight:600;text-align:center;min-width:58px}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+article{min-width:0;background:white;padding:13px;border:1px solid var(--line);border-radius:8px}
+img{display:block;width:100%;height:auto;max-width:305px;margin:10px auto 11px;aspect-ratio:1;image-rendering:pixelated;background:#152f37}
+.good{color:var(--green)}.bad{color:var(--bad)}.status{font-weight:600;font-size:14px}
+.rule{font-size:17px;font-weight:600;line-height:1.55;min-height:53px}
+.quote{color:var(--text);font:14px/1.5 system-ui,sans-serif;overflow-wrap:anywhere;min-height:45px}
+.evidence{padding:8px 9px;margin:8px 0;background:#eef5f1;font-size:14px;border-left:3px solid #59a38f}
+.evidence strong{color:var(--green)}
+.moves{display:flex;gap:4px;flex-wrap:wrap;max-height:93px;overflow:auto;padding:3px 1px}
+.moves button{font-size:14px;min-height:28px;padding:2px 7px}
+.next{font-weight:600;margin:3px 0;font-size:16px}
+#reference{overflow-wrap:anywhere;max-height:100px;overflow:auto;margin:6px 0}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:6px;max-height:260px;overflow:auto;padding:4px 2px;margin-top:8px}
+#grid button{font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:3px;padding:5px 7px}
+.marks{display:flex;gap:3px}.marks i{width:8px;height:8px;border:1px solid #78968e;border-radius:50%}
+.marks .ok{background:var(--green);border-color:var(--green)}button[aria-pressed=true] i{border-color:white}button[aria-pressed=true] .ok{background:white}
+footer{margin:14px 0 28px}#empty{padding:10px 0}
+@media(max-width:760px){#cards{grid-template-columns:1fr}header>div{padding:15px 0}#summary{gap:9px}#summary strong{font-size:18px}
+#summary div{align-content:start;display:grid;gap:2px}#summary b{font-size:13px}#summary small{font-size:12px}
+#slider{gap:5px}#slider button{font-size:13px;padding:4px 7px}#step{min-width:52px}
+#grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}.rule,.quote{min-height:0}
+article{max-width:480px;width:100%;margin:auto}.controls{gap:6px}h2{font-size:18px}}
+#questions pre{background:#f0f5f3;color:var(--ink);font:14px/1.55 Consolas,"Microsoft YaHei",monospace;white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid var(--green);padding:12px;margin:7px 0 14px}
+#questions p{margin:8px 0}
+</style></head>
+<body>
+<header><div><small>ARC-AGI-3　/　Qwen3.5-4B　/　末段强化学习</small>
+<h1>给正确规则加分，模型能多过几关？</h1>
+<p>同一关、同一交接点。三组都先读历史，生成一句规则，再选一个动作。查看任一步的原始画面、模型原话与核验证据。</p>
+</div></header>
+<main>
+<section>
+<div class="row"><h2>通关结果　<span id="scope" class="caption"></span></h2><div class="controls">
+<select id="source" aria-label="关卡来源"><option value="all">全部来源</option><option value="official">官方关</option><option value="custom">自建关</option></select>
+<label><input id="strict" type="checkbox">仅看有参考前缀的关</label></div></div>
+<div id="quick" class="controls"></div>
+<div id="summary"></div>
+<details><summary>怎样交接，怎样给规则打分？</summary>
+<p>末段评测先重放参考解到相应位置，再让模型独立行动，另有原生步数上限。短关从开局开始。完整开局不给参考前缀，使用整关预算。官方采用已验证录像，自建采用广度优先搜索解。</p>
+<p>训练时，两组强化学习各从相同的 SFT 权重出发。仅通关组成功得 1 分。加规则组每局另可得至多 0.25 分，依据最近九步和同玩法其他训练关的操作效果。测试过程中不给模型反馈这些分数。</p>
+<p>下方展示离线复核分，范围 0 至 100。匹配操作按键或点击前的像素颜色，核验面积与重心变化。历史符合比例乘以同玩法其他留出关的符合比例，再乘 100。外部例子不足两次、历史里未做过、句子超出可解析格式，都不给分。零分有时意味着证据不足。局部效果成立也不保证行动能过关。</p>
+<p>在末 5 至 10 步且交接前已有动作的关卡，还会从同一交接点另开游戏，实际执行第一条规则对应的候选操作。下方显示符合预测的次数与可测次数。同色点击遍历所有匹配的候选点。切换关卡或失败的画面不计入。实验结束后才汇总这项独立检验。</p>
+</details></section>
+<section>
+<div class="row"><h2>规则与行动</h2><span id="gain"></span></div>
+<div id="filters" class="controls">
+<select id="compare" aria-label="选择对照"><option value="21">加规则 对 仅通关</option><option value="20">加规则 对 SFT</option><option value="10">仅通关 对 SFT</option></select>
+<select id="filter" aria-label="按变化筛选"><option value="all">全部结果</option><option value="new">新增通关</option><option value="lost">丢失关卡</option><option value="same">共同通过</option><option value="changed">首个动作改变</option><option value="better">首条规则得分提高</option><option value="worse">首条规则得分降低</option><option value="ahead">首条规则实测改善</option><option value="counter">规则高分但实测未过半</option></select>
+<select id="level" aria-label="选择关卡"></select><span id="count"></span></div>
+<div class="controls" style="margin:5px 0 12px"><span class="caption">跳到案例</span><button id="lp">LP85 C4　末 5 步</button><button id="vc">官方 VC33 L5　末 5 步</button><button id="case">当前步数下的 LS20 C4</button></div>
+<div class="controls" id="fromstart" style="margin:0 0 12px"><span class="caption">从开局新增三关，跳到首次分歧</span><button id="openlp">LP85 C4　动作 8</button><button id="openls">LS20 C3　动作 4</button><button id="opensb">SB26 C1　动作 3</button></div>
+<p id="empty" hidden>当前筛选条件下没有关卡。</p>
+<div id="viewer"><p id="caption"></p>
+<div class="controls" id="slider"><button id="reset">回到起点</button><button id="prev">上一步</button>
+<input type="range" id="step" aria-label="已执行动作数" min="0" step="1" value="0"><button id="next">下一步</button><span id="where"></span></div>
+<div id="cards"></div>
+<p class="caption" style="margin-top:10px">显示当前决策前的画面。点动作可跳到该决策，点“下一步”可看执行结果。较早结束的一列停留在最终画面。</p>
+<details id="questions"><summary>查看接手第一步的两次模型输入</summary><p>这里显示写规则和选动作两次调用的实际用户消息，均已对照推理日志核验。第一条三组相同。第二条含所选模型生成的英文原话，随后列出当前画面摘要、历史动作、其他训练关的相似片段和候选动作。</p>
+<b>第一次调用，归纳规则</b><pre id="question"></pre><div class="controls"><b>第二次调用，选择动作</b>
+<select id="policy" aria-label="选择要查看的策略输入"><option value="2">通关与规则奖励</option><option value="1">仅通关奖励</option><option value="0">SFT 对照</option></select></div><pre id="decision"></pre></details>
+<details><summary>查看交接前的操作和剩余参考解</summary><p id="history"></p><p id="reference"></p><p>剩余参考解仅供离线核对，模型在选择动作时看不到这段内容。</p></details></div></section>
+<section><div class="row"><h2>逐关索引</h2><span class="caption">三个圆点依次为 SFT、仅通关、加规则，实心为通过。</span></div><div id="grid"></div></section>
+<footer>原生引擎逐步重放，按实际胜负计分。中文规则根据可解析的英文原文逐项转述。规则和动作均来自模型运行记录。本页可离线查看。</footer>
+</main>
+<script id="labels" type="application/json">
+{"names":["SFT 对照","仅通关奖励","通关与规则奖励"],"moves":{"U":"上","D":"下","L":"左","R":"右","S":"功能键","Z":"撤销"},"verbs":{"moves left":"重心向左移","moves right":"重心向右移","moves up":"重心向上移","moves down":"重心向下移","gains pixels":"像素数增加","loses pixels":"像素数减少"},
+"tail":"末","full":"完整开局","step":"步","total":"关","official":"官方","custom":"自建","prefix":"已重放","limit":"本次最多","length":"参考解","new":"新增","lost":"丢失","net":"净增","history":"交接前最近动作","remaining":"后续参考动作","none":"无","ongoing":"执行","done":"本次已结束","won":"过关","failed":"未过关","click":"点击颜色","press":"按","after":"后，颜色","of":"的","historyEvidence":"历史","otherEvidence":"其他关","score":"离线核验","unsupported":"不符合可核验句式","nohistory":"尚无操作记录","missing":"缺少匹配记录","points":"分","item":"第","noRule":"规则为空","initial":"起点","first":"首个动作","per":"通关率","probe":"交接点实测","unseen":"没有可测的匹配动作"}
+</script>
+<script id="data" type="application/json"><!--DATA--></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const L=JSON.parse($("labels").textContent);
+const {items,png}=JSON.parse($("data").textContent);
+const windows=[0,3,5,6,7,8,9,10].filter(n=>items.some(r=>r.k===n));
+let k=windows.includes(5)?5:windows[0],key="lp85-c-04",current=null,visible=[];
+const move=a=>L.moves[a]||a;
+const node=(tag,cls,text)=>{
+ const e=document.createElement(tag);
+ if(cls)e.className=cls;
+ if(text!=null)e.textContent=text;
+ return e;
+};
+function name(id,short=false){
+ const [g,origin,num]=id.split("-");
+ return (short?"":(origin==="official"?L.official:L.custom)+" ")+g.toUpperCase()+" "+
+   (origin==="official"?"L":"C")+parseInt(num.replace(/\D/g,""),10);
+}
+function sentence(step){
+ const [action,text,predicate]=step;
+ if(!predicate)return /no action|no move/i.test(text)?L.nohistory:L.unsupported;
+ const [cond,c,verb]=predicate;
+ const label=cond.startsWith("click-")?L.click+" "+cond.slice(6):L.press+move(cond);
+ return label+L.after+" "+c+" "+L.of+L.verbs[verb]+"。";
+}
+const format=n=>n?L.tail+" "+n+" "+L.step:L.full;
+function refresh(){
+ const src=$("source").value;
+ const [i,j]=[...$("compare").value].map(Number),filter=$("filter").value;
+ $("strict").disabled=!k;
+ const cohort=items.filter(r=>r.k===k&&(src==="all"||r.source===src)&&(!k||!$("strict").checked||!!r.prefix));
+ $("scope").textContent=format(k)+"　·　"+cohort.length+" "+L.total;
+ $("quick").replaceChildren();
+ for(const n of windows){
+    const b=node("button","",format(n));
+    b.dataset.k=n;b.setAttribute("aria-pressed",String(k===n));
+    b.onclick=()=>{k=n;refresh()};$("quick").append(b);
+ }
+ $("summary").replaceChildren();
+ for(let a=0;a<3;a++){
+    const wins=cohort.reduce((n,r)=>n+r.series[a].won,0);
+    const box=node("div");
+    box.append(node("b","",L.names[a]),node("strong","",wins+" / "+cohort.length),
+               node("small","",cohort.length?(100*wins/cohort.length).toFixed(2)+"%":"—"));
+    $("summary").append(box);
+ }
+ const diff=r=>r.series[i].won-r.series[j].won;
+ const plus=cohort.filter(r=>diff(r)>0).length,minus=cohort.filter(r=>diff(r)<0).length;
+ $("gain").textContent=L.new+" "+plus+"　"+L.lost+" "+minus+"　"+L.net+" "+(plus-minus);
+ visible=cohort.filter(r=>{
+   const a=r.series[i],b=r.series[j],x=a.moves[0],y=b.moves[0];
+   const confirmed=p=>p?.[1]>0&&p[0]*2>p[1];
+   return {ahead:confirmed(a.probe)&&b.probe?.[1]>0&&!confirmed(b.probe),counter:x[5]>=50&&a.probe?.[1]>0&&!confirmed(a.probe),all:true,new:diff(r)>0,lost:diff(r)<0,same:a.won&&b.won,changed:x[0]!==y[0],better:x[5]>y[5],worse:x[5]<y[5]}[filter];
+ });
+ $("level").replaceChildren();$("grid").replaceChildren();
+ for(const r of visible){
+    $("level").add(new Option(name(r.key),r.key));
+    const b=node("button","",name(r.key,true));
+    b.dataset.key=r.key;b.title=name(r.key);
+    const dots=node("span","marks");
+    for(const p of r.series)dots.append(node("i",p.won?"ok":""));
+    b.append(dots);
+    b.onclick=()=>{choose(r.key);$("filters").scrollIntoView({block:"start"})};
+    $("grid").append(b);
+ }
+ $("count").textContent=visible.length+" "+L.total;
+ $("empty").hidden=!!visible.length;$("viewer").hidden=!visible.length;$("level").disabled=!visible.length;
+ if(visible.length)choose(visible.some(x=>x.key===key)?key:visible[0].key);
+}
+function choose(id){
+ key=id;current=visible.find(r=>r.key===key);$("level").value=id;
+ for(const btn of $("grid").children)btn.setAttribute("aria-pressed",String(btn.dataset.key===key));
+ const r=current;
+ $("caption").textContent=name(r.key)+"　·　"+L.length+" "+r.length+" "+L.step+"　·　"+L.prefix+" "+r.prefix+" "+L.step+"　·　"+L.limit+" "+r.limit+" "+L.step;
+ $("history").textContent=L.history+"　"+(r.history.map(move).join(" → ")||L.none);
+ $("reference").textContent=L.remaining+"　"+r.reference.map(move).join(" → ");
+ $("question").textContent=r.request;showDecision();
+ $("step").max=Math.max(...r.series.map(p=>p.moves.length));
+ $("cards").replaceChildren();
+ r.series.forEach((s,j)=>{
+   const card=node("article");
+   const head=node("div","row");
+   head.append(node("h3","",L.names[j]),node("span",s.won?"status good":"status bad",s.won?L.won:L.failed));
+   const pic=node("img");pic.alt=L.names[j]+" · "+name(id);pic.width=64;pic.height=64;
+   const moves=node("div","moves");
+   s.moves.forEach((m,i)=>{
+     const b=node("button","",move(m[0]));
+     b.title=L.item+" "+(i+1)+" "+L.step;
+     b.onclick=()=>paint(i);
+     moves.append(b);
+   });
+   card.append(head,pic,node("div","rule"),node("div","quote"),node("div","evidence"),node("div","next"),moves);
+   $("cards").append(card);
+ });
+ paint(0);
+}
+function showDecision(){
+ $("decision").textContent=current.series[Number($("policy").value)].decision;
+}
+$("policy").onchange=showDecision;
+function paint(at){
+ const max=Number($("step").max);
+ const t=Math.min(max,Math.max(0,at));
+ $("step").value=t;$("prev").disabled=t===0;$("next").disabled=t>=max;
+ $("where").textContent=t+" / "+max;
+ current.series.forEach((s,j)=>{
+  const card=$("cards").children[j],idx=Math.min(t,s.moves.length);
+  card.querySelector("img").src="data:image/png;base64,"+png[s.frames[idx]];
+  const m=s.moves[t],ev=card.querySelector(".evidence");
+  ev.replaceChildren();
+  if(m){
+    card.querySelector(".rule").textContent=sentence(m);
+    card.querySelector(".quote").textContent=m[1]||L.noRule;
+    const [a,t1,p,h,e,q]=m;
+    ev.append(node("div","",L.historyEvidence+" "+h.join("/")+"　·　"+L.otherEvidence+" "+e.join("/")),
+              node("strong","",L.score+"　"+q.toFixed(1)+" "+L.points));
+    if(p&&(!h[1]||e[1]<2))ev.append(node("p","caption",L.missing));
+    if(!t&&s.probe&&p)ev.append(node("div","probe",L.probe+"　"+(s.probe[1]?s.probe.join("/"):L.unseen)));
+    card.querySelector(".next").textContent=L.item+" "+(t+1)+" "+L.step+"　"+L.ongoing+"　"+move(a);
+  }else{
+    card.querySelector(".rule").textContent=L.done;
+    card.querySelector(".quote").textContent="";
+    ev.textContent=(s.won?L.won:L.failed)+"　·　"+idx+" "+L.step;
+    card.querySelector(".next").textContent="";
+  }
+  const steps=card.querySelector(".moves");
+  [...steps.children].forEach((b,i)=>b.setAttribute("aria-pressed",String(i===t)));
+  const active=steps.children[t];
+  if(active)steps.scrollTop=active.offsetTop-steps.children[0].offsetTop;
+ });
+}
+for(const id of ["source","strict","compare","filter"])$(id).onchange=refresh;
+$("level").onchange=()=>choose($("level").value);
+$("step").oninput=()=>paint(Number($("step").value));
+$("prev").onclick=()=>paint(Number($("step").value)-1);
+$("next").onclick=()=>paint(Number($("step").value)+1);
+$("reset").onclick=()=>paint(0);
+function jump(windowId,id,t){
+ if(!items.some(r=>r.key===id&&r.k===windowId))return;
+ k=windowId;key=id;
+ $("source").value="all";$("filter").value="all";$("strict").checked=false;
+ refresh();paint(t);
+}
+$("case").onclick=()=>jump(k,"ls20-c-04",0);
+$("lp").onclick=()=>jump(5,"lp85-c-04",4);
+$("vc").onclick=()=>jump(5,"vc33-official-l05",0);
+if(!windows.includes(0))$("fromstart").style.display="none";
+$("openlp").onclick=()=>jump(0,"lp85-c-04",7);
+$("openls").onclick=()=>jump(0,"ls20-c-03",3);
+$("opensb").onclick=()=>jump(0,"sb26-c-01",2);
+function anchor(){
+ const parts=location.hash.slice(1).split("/");
+ if(parts.length===3&&Number.isInteger(Number(parts[2])))jump(Number(parts[0]),parts[1],Number(parts[2]));
+}
+refresh();anchor();window.onhashchange=anchor;
+</script></body></html>

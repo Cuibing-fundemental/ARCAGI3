@@ -1,0 +1,130 @@
+{
+  "$defs": {
+    "Rule": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "condition": {
+          "minLength": 1,
+          "title": "Condition",
+          "type": "string"
+        },
+        "state_changes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "State Changes",
+          "type": "array"
+        },
+        "execution_order": {
+          "minimum": 0,
+          "title": "Execution Order",
+          "type": "integer"
+        },
+        "dependencies": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Dependencies",
+          "type": "array"
+        },
+        "boundary_cases": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Boundary Cases",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "supported",
+            "unknown",
+            "conflict"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "scope": {
+          "default": "logic",
+          "enum": [
+            "logic",
+            "presentation"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "reachable": {
+          "title": "Reachable",
+          "type": "boolean"
+        },
+        "exposure_entity_types": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Exposure Entity Types",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "description",
+        "condition",
+        "state_changes",
+        "execution_order",
+        "boundary_cases",
+        "status",
+        "reachable"
+      ],
+      "title": "Rule",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "pipeline-new/rules/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "game_id": {
+      "minLength": 1,
+      "title": "Game Id",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "core",
+        "additional"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "rules": {
+      "items": {
+        "$ref": "#/$defs/Rule"
+      },
+      "title": "Rules",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "game_id",
+    "kind",
+    "rules"
+  ],
+  "title": "RuleFile",
+  "type": "object"
+}

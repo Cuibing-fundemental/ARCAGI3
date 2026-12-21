@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arcagi-pipeline-new"
+version = "0.1.0"
+description = "Local seven-stage agent-driven game curriculum workbench"
+requires-python = ">=3.12"
+dependencies = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1", "httpx>=0.27,<1", "pydantic>=2.12,<3", "numpy>=2,<3", "deepseek-harness-sdk==0.2.2rc2", "jsonschema>=4.23,<5"]
+
+[dependency-groups]
+dev = ["nodejs-wheel>=22.13"]
+
+[project.scripts]
+pipeline-new = "pipeline_new.cli:main"
+
+[tool.setuptools]
+packages = ["pipeline_new"]

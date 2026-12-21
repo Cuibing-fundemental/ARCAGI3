@@ -1,0 +1,1 @@
+{"name":"pipeline-new-console","private":true,"type":"module","scripts":{"build":"node build.mjs","check":"node --check app.js && node --check log-format.js && node --check play-input.js","test":"node --test log-format.test.mjs play-input.test.mjs"},"engines":{"node":">=22.13"}}

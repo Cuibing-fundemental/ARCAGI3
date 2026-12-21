@@ -1,0 +1,27 @@
+Design curriculum.json using stage1 rules and the stage2 map_protocol.json,
+example_maps.json and game.py, respecting rule dependencies.
+Use only scope=logic rules in new_rules, review_rules and available_rules. Presentation
+rules belong to the adapter and never become BFS teaching objectives.
+new_rules and review_rules contain ADDITIONAL logic rules only. Core logic rules are
+always included in available_rules and must not be listed as new_rules or review_rules.
+A core-only first stage therefore has new_rules=[] and review_rules=[].
+Express map_constraints
+in the new logical map vocabulary. Original map layouts and sprite identifiers are
+not constraints; original maps are reference material from stage 1 only.
+Choose as many teaching stages as needed, not a fixed seven levels. A core-only first
+stage is allowed. Every subsequent stage accumulates already introduced additional rules
+and introduces a manageable set of new rules. Review rules must have appeared previously.
+For each stage state objectives, prerequisite stage IDs, new_rules, review_rules,
+available_rules (all logic core plus all logic additional rules introduced so far), map_constraints,
+and a specific pedagogical rationale. The final stage must include all supported reachable
+additional logic rules. Rules stay active globally; constrain map objects and triggers instead.
+If all required mechanics cannot coexist in the final stage, report the concrete conflict
+and fail rather than silently omitting them or claiming full coverage.
+Learning effectiveness is a hypothesis, not a proven result. Run check then finish.
+
+If required_teaching_stages in the task brief is nonzero, produce exactly that many
+teaching stages while retaining all reachable additional logic rules.
+
+Read stage2/rule_cases.json verification modes. Design objectives appropriate to
+transition, invariant and observation rules; not every objective is a trigger event.
+Observation objectives need a winning path that changes the declared visible information.

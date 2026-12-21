@@ -1,0 +1,10 @@
+{
+  "game_id": "ls20-9607627b",
+  "license": "MIT",
+  "files": {
+    "LICENSE": "0a2a257cb5e377833bb054f9e3aee884c6e8c528e31dff03d887ba3afcf1726d",
+    "source/metadata.json": "559b6349cc0285a6d56960bc85b0686f469e5b8315aa717da1ed71c23b2f0cf8",
+    "source/ls20.py": "67cc85888eeef68f125cbb5f5fb158e9ca455d6bca46b171790f556fcabf934e"
+  },
+  "scope": "Original source and embedded maps only; no generated Domain, curriculum, or answers"
+}

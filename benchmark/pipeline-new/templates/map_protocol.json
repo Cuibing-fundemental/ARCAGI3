@@ -1,0 +1,13 @@
+{
+  "schema_version": "pipeline-new/map-protocol/v1",
+  "game_id": "",
+  "description": "Define a self-contained logical map format from the rules.",
+  "map_schema": {
+    "type": "object",
+    "properties": {"id": {"type": "string", "minLength": 1}},
+    "required": ["id"]
+  },
+  "rule_bindings": {},
+  "variant_fields": [],
+  "unordered_fields": []
+}
